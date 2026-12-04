@@ -25,38 +25,63 @@ button,.button{cursor:pointer;font-weight:650;text-align:center}.primary{backgro
 .results{margin:16px 0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}th,td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}td:first-child{font-weight:650}td:last-child{white-space:nowrap}.Pass{color:var(--mint)}.Review{color:var(--warm)}.Fail{color:var(--fail)}
 .signoff{padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.notes,.exports{grid-column:1/-1}textarea{width:100%;resize:vertical}.verification{padding:0 16px 12px}.verification summary{cursor:pointer;color:var(--muted)}.verification label{margin-top:9px}.verification pre{white-space:pre-wrap;overflow-wrap:anywhere}footer{color:var(--muted);display:flex;justify-content:space-between;padding:20px 0}
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.stage{height:clamp(230px,60vw,510px)}}@media(max-width:530px){main{width:calc(100% - 24px)}.masthead{padding:0 12px}.signoff{grid-template-columns:1fr}th,td{padding:8px}footer{gap:8px}}
+.header-links{display:flex;align-items:center;justify-content:flex-end;gap:14px;font-size:13px}
+.header-links a{color:var(--muted);text-decoration:none}.header-links a:hover{color:var(--text)}
+.header-links .pro-pill{border:1px solid #577862;color:var(--mint);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.batch-actions,.timeline{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+.batch-actions label,.timeline label{color:var(--muted);font-size:13px}
+.timeline input{flex:1;accent-color:var(--mint)}.timeline output,.meters{font:12px/1.5 ui-monospace,monospace;color:var(--mint)}
+.signal-panel{padding:12px 16px 0}.meters{margin-bottom:8px}
+#waveform{display:block;width:100%;height:100px;border:1px solid var(--line);border-radius:4px}
+.file-link{background:none;border:0;text-align:left;padding:0;color:var(--mint);overflow-wrap:anywhere}
+.file-link[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+#batch-rows td:first-child{max-width:350px}#batch-rows small{display:block;color:var(--muted);font-weight:400}
+.badge{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:2px 6px;font:650 11px ui-monospace,monospace}
+#issue-rows button{padding:2px 6px;font:inherit;color:var(--mint)}
+@media(max-width:530px){.masthead{height:auto;min-height:66px;flex-wrap:wrap;padding-block:10px}.header-links{gap:9px}.header-links .pro-pill{padding:4px 8px}}
 </style>
 </head>
 <body>
-<header class="masthead"><div class="brand"><span class="mark" aria-hidden="true"></span>MediaSpec <strong>QC</strong></div><span class="local">● OFFLINE WORKBENCH</span></header>
+<header class="masthead"><div class="brand"><span class="mark" aria-hidden="true"></span>MediaSpec <strong>QC</strong></div><nav class="header-links" aria-label="Scope Studio and Pro Kit"><a href="https://scopestudio.site/">Scope Studio</a><a class="pro-pill" href="https://www.creem.io/product/prod_25uGdlH0b4loBd6zYRV01p" target="_blank" rel="noopener">Get Offline Pro Kit ($29)</a></nav></header>
 <main>
-<div class="intro"><h1>Delivery QC</h1><p>Inspect local media, review framing and export a signed delivery record.</p></div>
+<div class="intro"><h1>Delivery QC</h1><p>Inspect local media, review framing and export delivery QC. Files stay on this device.</p></div>
 <div class="workspace">
 <section class="panel monitor" aria-labelledby="monitor-title">
 <div class="panel-head"><h2 id="monitor-title">Preview monitor</h2><span id="geometry">NO SIGNAL</span></div>
 <div id="stage" class="stage"><div id="frame" class="frame"><div id="preview" class="preview"></div><div id="guides" class="guides" aria-hidden="true"></div></div><p id="empty">Drop a media file or run a synthetic test card.</p></div>
+<div id="timeline" class="timeline" hidden><label for="scrubber">Frame scrubber</label><input id="scrubber" type="range" min="0" step="0.001" value="0"><output id="playhead" for="scrubber">00:00.000</output></div>
 <div id="overlay-controls" class="overlays" aria-label="Safe-zone guides"></div>
-<p class="subtle monitor-note">Social guides approximate interface coverage. Title and action guides use centered 80% and 90% boxes.</p>
+<p class="subtle monitor-note">Social guides approximate interface coverage within a centered 9:16 placement. Title and action guides use centered 80% and 90% boxes.</p>
 </section>
 <section class="panel control" aria-labelledby="source-title">
 <div class="panel-head"><h2 id="source-title">Source &amp; preset</h2></div>
 <div class="controls">
 <label for="preset">Delivery preset</label><select id="preset"></select>
 <p id="target-note" class="subtle"></p>
-<div id="drop" class="drop"><label for="file" class="button primary">Choose local file</label><input class="visually-hidden" id="file" type="file" accept="video/*,audio/*,image/*,.mkv,.mov,.mxf,.wav"><span>or drag and drop here</span></div>
+<div id="drop" class="drop"><label for="file" class="button primary">Choose local files</label><input class="visually-hidden" id="file" type="file" multiple accept="video/*,audio/*,image/*,.mkv,.mov,.mxf,.wav"><span>or drag and drop here</span></div>
 <div class="demo-controls"><label id="variant-label" for="variant">Test-card raster</label><select id="variant" aria-labelledby="variant-label"></select>
 <label class="toggle"><input id="stress" type="checkbox"> Add clipping and a silence gap</label>
 <button type="button" id="demo">Run synthetic test</button></div>
 <label id="fps-field" hidden>Independently verified source fps<input id="fps" type="number" min="0.001" max="1000" step="any" placeholder="e.g. 24"></label>
-<button type="button" id="scan" hidden>Analyze audio</button>
+
 <p id="status" class="subtle" role="status" aria-live="polite">Ready for local inspection.</p>
 </div>
 </section>
 </div>
+<section class="panel results" aria-labelledby="batch-title">
+<div class="panel-head"><h2 id="batch-title">Batch Queue</h2><span id="batch-summary" role="status">0 FILES</span></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Local file</th><th scope="col">Resolution / aspect</th><th scope="col">Duration</th><th scope="col">Total bitrate</th><th scope="col">Status</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
+<div class="batch-actions"><label for="batch-format">Certificate format</label><select id="batch-format"><option value="html">HTML</option><option value="csv">CSV</option><option value="md">Markdown</option></select><button id="batch-export" type="button">Export Batch QC Certificate</button><button id="batch-clear" type="button">Clear queue</button></div>
+</section>
+<section id="diagnostics" class="panel results" aria-labelledby="diagnostics-title" hidden>
+<div class="panel-head"><h2 id="diagnostics-title">Waveform &amp; issue scanner</h2></div>
+<div id="signal-panel" class="signal-panel" hidden><div id="meters" class="meters" aria-label="Whole-file audio levels"></div><canvas id="waveform" role="img" aria-label="Audio waveform with clipping, silence and playback position"></canvas></div>
+<p id="scan-scope" class="subtle results-note"></p>
+<div id="issue-table" class="table-wrap" hidden><table><thead><tr><th scope="col">Issue</th><th scope="col">Start</th><th scope="col">End</th></tr></thead><tbody id="issue-rows"></tbody></table></div>
+</section>
 <section class="panel results" aria-labelledby="results-title">
 <div class="panel-head"><h2 id="results-title">QC results</h2><span id="summary">AWAITING INPUT</span></div>
 <div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Measured</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead><tbody id="rows"><tr><td colspan="4">Load a source to see delivery checks.</td></tr></tbody></table></div>
-<p id="audio-details" class="subtle results-note" hidden></p>
 </section>
 <section class="panel" aria-labelledby="sign-title">
 <div class="panel-head"><h2 id="sign-title">Client sign-off</h2><span>ECDSA P-256</span></div>
@@ -70,7 +95,7 @@ button,.button{cursor:pointer;font-weight:650;text-align:center}.primary{backgro
 </form>
 <details class="verification"><summary>Verify a signed record</summary><label for="token">Paste the signed record from an export</label><textarea id="token" rows="3" maxlength="1000000" spellcheck="false"></textarea><button id="verify" type="button">Verify signature</button><pre id="verification-result" role="status"></pre></details>
 </section>
-<footer>MediaSpec QC 1.0.0 <span>Files are processed on this device.</span></footer>
+<footer>MediaSpec QC 2.0.0 <span>Files are processed on this device.</span></footer>
 </main>
 <script type="module">
 // core/specs.js
@@ -128,17 +153,21 @@ function validate(media, preset) {
   }
   if (media.kind !== 'image') {
     const audio = media.audio;
-    add('Sample peak',audio ? `${level(audio.samplePeakDb,'dBFS')}; ${audio.clippedSamples} full-scale sample(s)` : null,'Below full scale',audio ? audio.clippedSamples === 0 : null);
+    add('Sample peak',audio ? `${level(audio.samplePeakDb,'dBFS')}; ${audio.hotSamples ?? audio.clippedSamples} sample(s) over threshold` : null,'No samples above −0.5 dBFS',audio ? (audio.hotSamples ?? audio.clippedSamples) === 0 : null);
     add('Estimated true peak',audio ? level(audio.truePeakDb,'dBTP') : null,'≤ −1 dBTP',audio ? audio.truePeakDb <= -1 : null,!preset.loudness);
     add('Intersample overload',audio ? (audio.truePeakDb > 0 ? 'Detected (estimated)' : 'Clear (estimated)') : null,
       'No estimated reconstructed peak above full scale',audio ? audio.truePeakDb <= 0 : null);
     add('Silence gaps',audio ? `${audio.gapCount} gap(s); longest ${audio.longestGap.toFixed(2)} s` : null,
-      'Review gaps ≥ 0.5 s below −60 dBFS RMS',audio ? audio.gapCount === 0 : null,true);
+      'Review gaps ≥ 1.0 s below −50 dBFS RMS',audio ? audio.gapCount === 0 : null,true);
     if (preset.loudness) {
       const [target,tolerance] = preset.loudness;
       if (audio?.lufs === -Infinity) add('Integrated loudness','Below gate',`${target} ± ${tolerance} LUFS`,false);
       else range('Integrated loudness (estimated)',audio?.lufs,[target-tolerance,target+tolerance],'LUFS');
     }
+  }
+  if (media.kind === 'video' && !media.synthetic && 'black' in media) {
+    add('Black frames (sampled)',media.black ? `${media.black.length} interval(s)` : media.blackError,
+      'No near-black pictures at 100 ms sampling intervals',media.black ? media.black.length === 0 : null,true);
   }
   return rows;
 }
@@ -186,6 +215,11 @@ function analyzeAudio(channels, rate) {
   const quietStep = Math.round(rate/100);
   const blocks = new Float64Array(Math.floor(size/step));
   const quiet = new Float64Array(Math.ceil(size/quietStep));
+  const waveform = new Float32Array(Math.min(2048,size));
+  const clipFirst = new Float64Array(quiet.length).fill(Infinity);
+  const clipLast = new Float64Array(quiet.length).fill(-1);
+  const clipThreshold = 10**(-0.5/20);
+  let totalPower = 0, hotSamples = 0;
   let samplePeak = 0, truePeak = 0, clippedSamples = 0;
   for (const channel of channels) {
     const weightShelf = filter(shelf()), weightHighpass = filter(highpass());
@@ -203,6 +237,13 @@ function analyzeAudio(channels, rate) {
         const x = channel[i], magnitude = Math.abs(x);
         samplePeak = Math.max(samplePeak,magnitude);
         if (magnitude >= 1) clippedSamples++;
+        if (magnitude > clipThreshold) {
+          hotSamples++;
+          clipFirst[quietIndex] = Math.min(clipFirst[quietIndex],i);
+          clipLast[quietIndex] = Math.max(clipLast[quietIndex],i);
+        }
+        const bin = Math.floor(i*waveform.length/size);
+        waveform[bin] = Math.max(waveform[bin],magnitude);
         quietPower += x*x;
         const weighted = weightHighpass(weightShelf(x));
         blockPower += weighted*weighted;
@@ -212,6 +253,7 @@ function analyzeAudio(channels, rate) {
           blockPower = 0;
         }
         if (i === nextQuiet || i === size-1) {
+          totalPower += quietPower;
           quiet[quietIndex] = Math.max(quiet[quietIndex],quietPower/(i-quietIndex*quietStep+1));
           quietIndex++;
           nextQuiet += quietStep;
@@ -231,14 +273,14 @@ function analyzeAudio(channels, rate) {
   let gapCount = 0, longestGap = 0, start = null;
   const gaps = [];
   for (let i = 0; i <= quiet.length; i++) {
-    if (i < quiet.length && quiet[i] <= 1e-6) {
+    if (i < quiet.length && quiet[i] < 1e-5) {
       start ??= i*quietStep/rate;
     } else if (start !== null) {
       const end = Math.min(i*quietStep,size)/rate;
-      if (end-start >= 0.5-1e-9) {
+      if (end-start >= 1-1e-9) {
         gapCount++;
         longestGap = Math.max(longestGap,end-start);
-        if (gaps.length < 20) gaps.push({start,end});
+        gaps.push({start,end});
       }
       start = null;
     }
@@ -255,7 +297,20 @@ function analyzeAudio(channels, rate) {
     const averagePower = average(windows);
     lufs = windows.length ? loudness(average(windows.filter(power => power >= averagePower/10))) : -Infinity;
   }
-  return {samplePeakDb:db(samplePeak),truePeakDb:db(truePeak),clippedSamples, intersampleOver:truePeak>1,
+  const clips = [];
+  let clip = null;
+  for (let i = 0; i < clipFirst.length; i++) {
+    if (clipLast[i] < 0) {
+      clip = null;
+    } else if (clip) {
+      clip.end = clipLast[i]/rate;
+    } else {
+      clip = {start:clipFirst[i]/rate,end:clipLast[i]/rate};
+      clips.push(clip);
+    }
+  }
+  return {waveform,clips,hotSamples,rmsDb:10*Math.log10(totalPower/(size*channels.length)),
+    samplePeakDb:db(samplePeak),truePeakDb:db(truePeak),clippedSamples, intersampleOver:truePeak>1,
     gapCount,longestGap,gaps,lufs};
 }
 
@@ -334,6 +389,53 @@ dd{white-space:pre-wrap;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow
 <h2>Signed record</h2><pre>${escapeHTML(token)}</pre></html>`;
 }
 
+function timestamp(seconds) {
+  const ms = Math.round(seconds*1000);
+  const pad = (value,width) => String(value).padStart(width,'0');
+  return `${pad(Math.floor(ms/60000),2)}:${pad(Math.floor(ms/1000)%60,2)}.${pad(ms%1000,3)}`;
+}
+
+function mediaIssues(media) {
+  return [
+    ...(media?.audio?.clips ?? []).map(interval => ({...interval,label:'Clipping'})),
+    ...(media?.audio?.gaps ?? []).map(interval => ({...interval,label:'Silence'})),
+    ...(media?.black ?? []).map(interval => ({...interval,label:'Black picture (sampled)'}))
+  ].sort((a,b) => a.start-b.start);
+}
+
+function batchVerdict(rows) {
+  if (rows.some(row => row.status === 'Fail')) return 'FAIL';
+  return rows.length && rows.every(row => row.status === 'Pass') ? 'PASS' : 'WARN';
+}
+
+function renderBatchCertificate(profile, entries, format, date = new Date().toISOString()) {
+  const title = 'MediaSpec QC Batch QC Certificate';
+  const columns = ['File','Batch status','Check / issue','Measured / start','Target / end','Check status'];
+  const rows = entries.flatMap(({name,checks,issues}) => {
+    const asset = [name,batchVerdict(checks)];
+    return [
+      ...checks.map(row => [...asset,row.check,row.actual,row.target,row.status]),
+      ...issues.map(({label,start,end}) => [...asset,label,timestamp(start),timestamp(end),''])
+    ];
+  });
+  const details = [['Preset',profile.name],['Exported (UTC)',date],['Profile scope',profile.note]];
+  if (format === 'csv') return [[title],...details,[],columns,...rows]
+    .map(row => row.map(csvCell).join(',')).join('\r\n');
+  if (format === 'md') {
+    const line = row => '| ' + row.map(escapeMarkdown).join(' | ') + ' |';
+    return ['# '+title,'',...details.map(([key,value]) => `**${key}** · ${escapeMarkdown(value)}  `),
+      '',line(columns),line(columns.map(() => '---')),...rows.map(line),''].join('\n');
+  }
+  if (format !== 'html') throw new Error('Unknown export format.');
+  const cells = (row,tag) => row.map(value => `<${tag}>${escapeHTML(value)}</${tag}>`).join('');
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>${title}</title><style>body{font:15px system-ui;margin:2rem}table{border-collapse:collapse}
+th,td{border:1px solid #aaa;padding:.4rem;text-align:left;overflow-wrap:anywhere}
+@media print{thead{display:table-header-group}tr{break-inside:avoid}}</style>
+<h1>${title}</h1>${details.map(([key,value]) => `<p><strong>${key}</strong> · ${escapeHTML(value)}</p>`).join('')}
+<table><thead><tr>${cells(columns,'th')}</tr></thead><tbody>${rows.map(row => `<tr>${cells(row,'td')}</tr>`).join('')}</tbody></table></html>`;
+}
+
 // web/media.js
 
 const extensions = {
@@ -360,8 +462,7 @@ function waitFor(element, event, signal, ready, begin) {
     element.addEventListener('error',failed);
     signal.addEventListener('abort',aborted,{once:true});
     if (signal.aborted) return aborted();
-    begin();
-    loaded();
+    try { begin(); loaded(); } catch (error) { finish(error); }
   });
 }
 
@@ -459,6 +560,40 @@ function analyzePCM(channels, rate, signal) {
   });
 }
 
+async function inspectBlackFrames(video, signal) {
+  const duration = video.duration;
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('Video duration unavailable.');
+  await waitFor(video,'loadeddata',signal,() => video.readyState >= 2,() => {});
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 36;
+  const context = canvas.getContext('2d',{willReadFrequently:true});
+  const intervals = [];
+  let start = null;
+  for (let tick = 0; tick < Math.ceil(duration*10); tick++) {
+    signal.throwIfAborted();
+    const time = tick/10;
+    if (time >= duration) break;
+    if (video.currentTime !== time) {
+      await waitFor(video,'seeked',signal,() => !video.seeking && video.readyState >= 2,
+        () => { video.currentTime = time; });
+    }
+    context.drawImage(video,0,0,canvas.width,canvas.height);
+    const {data} = context.getImageData(0,0,canvas.width,canvas.height);
+    let dark = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (0.2126*data[i]+0.7152*data[i+1]+0.0722*data[i+2] <= 20) dark++;
+    }
+    if (dark >= canvas.width*canvas.height*0.98) start ??= time;
+    else if (start !== null) {
+      intervals.push({start,end:time});
+      start = null;
+    }
+  }
+  if (start !== null) intervals.push({start,end:duration});
+  return intervals;
+}
+
 // web/demo.js
 function createDemo(preset, variant, stress) {
   const [width,height] = preset.sizes?.[variant] ?? [1200,450];
@@ -524,11 +659,13 @@ const overlays = [
   ['TikTok',[7,10,18,25],'#ffd580',true],
   ['Reels',[6,14,6,35],'#ffc1aa',true],
   ['Shorts',[7,10,17,23],'#a6e8ff',true],
-  ['Title safe',[10,10,10,10],'#b9f5cc'],
-  ['Action safe',[5,5,5,5],'#fff']
+  ['Title safe (80%)',[10,10,10,10],'#b9f5cc'],
+  ['Action safe (90%)',[5,5,5,5],'#fff']
 ];
 
-let media, file, cleanup, scanController, sourceController, currentRows = [], cardRatio = 16/9;
+let media, cleanup, sourceController, playback, activeEntry, currentRows = [], cardRatio = 16/9;
+let queue = [], batchController = new AbortController(), processing = false;
+let metadataTail = Promise.resolve();
 const guideInputs = overlays.map(([name]) => {
   const label = make('label','');
   label.className = 'toggle';
@@ -543,12 +680,14 @@ const guideInputs = overlays.map(([name]) => {
 function renderGuides() {
   $('guides').replaceChildren();
   overlays.forEach(([name,[left,top,right,bottom],color,vertical],i) => {
-    const usable = Boolean(media && (media.kind !== 'audio' || media.synthetic) && (!vertical || Math.abs(cardRatio-9/16)<0.001));
+    const usable = Boolean(media && (media.kind !== 'audio' || media.synthetic));
     guideInputs[i].disabled = !usable;
     if (!usable || !guideInputs[i].checked) return;
     const guide = make('div','');
     guide.className = 'guide';
-    guide.style.inset = `${top}% ${right}% ${bottom}% ${left}%`;
+    const width = vertical ? Math.min(100,100*(9/16)/cardRatio) : 100;
+    const height = vertical ? Math.min(100,100*cardRatio/(9/16)) : 100;
+    guide.style.inset = `${(100-height)/2+top*height/100}% ${(100-width)/2+right*width/100}% ${(100-height)/2+bottom*height/100}% ${(100-width)/2+left*width/100}%`;
     guide.style.setProperty('--guide',color);
     guide.append(make('span',name));
     $('guides').append(guide);
@@ -574,8 +713,6 @@ function showPreview(elements,ratio) {
 function render() {
   const profile = preset();
   $('fps-field').hidden = !profile.fps || !media || media.synthetic;
-  $('scan').hidden = !file || !media || media.kind === 'image';
-  $('scan').disabled = Boolean(scanController);
   const fps = Number($('fps').value);
   const analyzed = profile.fps && media && !media.synthetic && Number.isFinite(fps) && fps > 0
     ? {...media,fps,fpsSource:'reviewer supplied'} : media;
@@ -600,23 +737,106 @@ function render() {
     Number.isFinite(media.duration) ? `${media.duration.toFixed(2)} s` : '',
     media.kind !== 'image' && bitrateMbps(media.bytes,media.duration) ? `${bitrateMbps(media.bytes,media.duration).toFixed(2)} Mb/s total` : ''
   ].filter(Boolean).join(' · ') : 'NO SIGNAL';
-  const audio = media?.audio;
-  $('audio-details').hidden = !audio;
-  if (audio) {
-    const gaps = audio.gaps.map(({start,end}) => `${start.toFixed(2)}–${end.toFixed(2)} s`).join(', ');
-    $('audio-details').textContent = `Samples at or above full scale: ${audio.clippedSamples}. Estimated intersample over: ${audio.intersampleOver ? 'yes' : 'no'}.` +
-      (gaps ? ` Silence gaps: ${gaps}${audio.gapCount > audio.gaps.length ? ' (first 20)' : ''}.` : '');
-  }
+  renderDiagnostics();
   for (const button of document.querySelectorAll('.exports button')) button.disabled = !media;
 }
 
+function renderDiagnostics() {
+  const audio = media?.audio;
+  const issues = mediaIssues(media);
+  $('diagnostics').hidden = !media || media.kind === 'image';
+  $('signal-panel').hidden = !audio;
+  if (audio) {
+    const reading = (value,unit) => value == null ? 'Unavailable' :
+      `${Number.isFinite(value) ? value.toFixed(2) : '−∞'} ${unit}`;
+    $('meters').textContent = [
+      `Peak ${reading(audio.samplePeakDb,'dBFS')}`,
+      `RMS ${reading(audio.rmsDb,'dBFS')}`,
+      `Estimated loudness ${reading(audio.lufs,'LUFS')}`
+    ].join('  ·  ');
+  }
+  const notes = [];
+  if (audio) notes.push('Red marks samples above −0.5 dBFS, grouped across adjacent 10 ms windows. Amber marks gaps below −50 dBFS RMS for at least 1 s, measured in 10 ms windows.');
+  if (media?.audioError) notes.push(media.audioError);
+  if (media?.kind === 'video' && !media.synthetic) {
+    notes.push(media.blackError || (media.black ? 'Black scan samples every 100 ms. At least 98% of the downscaled picture must have luma ≤ 20/255. Brief flashes can fall between samples.' : 'Black scan in progress.'));
+  }
+  if (!issues.length && (audio || media?.black)) notes.push('No issues detected by the completed scans.');
+  $('scan-scope').textContent = notes.join(' ');
+  $('issue-table').hidden = !issues.length;
+  $('issue-rows').replaceChildren(...issues.map(({label,start,end}) => {
+    const row = make('tr','');
+    const jump = make('button',timestamp(start));
+    jump.type = 'button';
+    jump.addEventListener('click',() => seekPlayback(start));
+    const cell = make('td','');
+    cell.append(jump);
+    row.append(make('td',label),cell,make('td',timestamp(end)));
+    return row;
+  }));
+  drawWaveform();
+}
+
+function drawWaveform() {
+  if (!media?.audio) return;
+  const {waveform,gaps,clips} = media.audio;
+  const canvas = $('waveform');
+  const scale = globalThis.devicePixelRatio || 1;
+  const width = Math.round((canvas.clientWidth || 600)*scale);
+  const height = Math.round((canvas.clientHeight || 100)*scale);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const context = canvas.getContext('2d');
+  const duration = media.duration || 1;
+  const paint = (x,y,w,h,color) => { context.fillStyle = color; context.fillRect(x,y,w,h); };
+  paint(0,0,width,height,'#101413');
+  for (const {start,end} of gaps) paint(start/duration*width,0,(end-start)/duration*width,height,'#f4b45844');
+  paint(0,height/2,width,scale,'#42564a');
+  for (let x = 0; x < width; x++) {
+    const first = Math.floor(x*waveform.length/width);
+    const end = Math.ceil((x+1)*waveform.length/width);
+    let peak = 0;
+    for (let bin = first; bin < end; bin++) peak = Math.max(peak,waveform[bin]);
+    const amplitude = Math.min(1,peak)*height*0.45;
+    paint(x,height/2-amplitude,1,2*amplitude,'#a8ebbd');
+  }
+  for (const {start,end} of clips) {
+    const x = start/duration*width;
+    paint(x,0,Math.max(scale,(end-start)/duration*width),4*scale,'#ff6f6a');
+  }
+  if (playback) paint(Math.min(width-scale,(playback.currentTime || 0)/duration*width),0,scale,height,'#ffffff');
+}
+
+new ResizeObserver(drawWaveform).observe($('waveform'));
+
+function updatePlayhead() {
+  const time = playback?.currentTime || 0;
+  $('scrubber').value = time;
+  $('playhead').textContent = timestamp(time);
+  drawWaveform();
+}
+
+function setPlayback(element,showTimeline) {
+  playback = element;
+  $('timeline').hidden = !showTimeline;
+  $('scrubber').max = media?.duration || 0;
+  for (const event of ['timeupdate','seeked']) element?.addEventListener(event,updatePlayhead);
+  updatePlayhead();
+}
+
+function seekPlayback(time) {
+  if (!playback || !Number.isFinite(playback.duration)) return;
+  playback.currentTime = Math.min(time,playback.duration);
+  updatePlayhead();
+}
+$('scrubber').addEventListener('input',event => seekPlayback(Number(event.target.value)));
+
 function resetSource() {
   sourceController?.abort();
-  scanController?.abort();
-  scanController = null;
   cleanup?.();
   cleanup = null;
-  media = file = null;
+  activeEntry = media = null;
+  setPlayback(null,false);
   $('fps').value = '';
   $('export-status').textContent = 'The signature seals the report record. The reviewer name is self-attested.';
   showPreview([],16/9);
@@ -625,60 +845,193 @@ function resetSource() {
   return sourceController.signal;
 }
 
-async function scan(audioTask) {
-  const controller = new AbortController();
-  scanController = controller;
-  const asset = media;
-  status('Analyzing decoded audio…');
-  render();
-  try {
-    const audio = await audioTask(controller.signal);
-    if (media !== asset || controller.signal.aborted) return;
-    asset.audio = audio;
-    status(`${asset.name} · audio analysis complete`);
-  } catch (error) {
-    if (!controller.signal.aborted && media === asset) {
-      status(`Audio unavailable. ${error.message} Try selecting a browser-decodable audio or video export.`);
-    }
-  } finally {
-    if (scanController === controller) {
-      scanController = null;
-      render();
-    }
-  }
+function entryChecks(entry) {
+  if (entry.error) return [{check:'Browser inspection',actual:entry.error,target:'Browser-decodable local media',status:'Fail'}];
+  if (!entry.media) return [{check:'Browser inspection',actual:'Pending',target:'Local metadata and signal scans',status:'Review'}];
+  const checks = validate(entry.media,preset());
+  if (entry.media.audioError) checks.push({check:'Audio decoding',actual:entry.media.audioError,target:'Decoded audio for signal checks',status:'Review'});
+  return checks;
 }
 
-async function loadFile(selected) {
-  if (!selected) return;
+function renderQueue() {
+  const body = $('batch-rows');
+  const counts = {PASS:0,WARN:0,FAIL:0};
+  body.replaceChildren();
+  if (!queue.length) {
+    const cell = make('td','Choose or drop local files to start a batch.');
+    cell.colSpan = 5;
+    body.insertRow().append(cell);
+  }
+  queue.forEach((entry,index) => {
+    const row = body.insertRow();
+    const asset = entry.media;
+    const verdict = batchVerdict(entryChecks(entry));
+    counts[verdict]++;
+    const select = make('button',entry.file.name);
+    select.type = 'button';
+    select.className = 'file-link';
+    select.disabled = !asset;
+    select.setAttribute('aria-pressed',String(entry === activeEntry));
+    select.setAttribute('aria-label',`Inspect file ${index+1}: ${entry.file.name}`);
+    select.addEventListener('click',() => { void openEntry(entry); });
+    const name = make('td','');
+    name.append(select,make('small',entry.error || (entry.done ? 'Scan complete' : asset ? 'Scanning…' : 'Opening…')));
+    const bitRate = bitrateMbps(asset?.bytes,asset?.duration);
+    const badge = make('span',verdict);
+    badge.className = `badge ${{PASS:'Pass',WARN:'Review',FAIL:'Fail'}[verdict]}`;
+    const state = make('td','');
+    state.append(badge);
+    row.append(name,make('td',asset?.width ? `${asset.width} × ${asset.height} · ${aspectLabel(asset.width,asset.height)}` : '—'),
+      make('td',Number.isFinite(asset?.duration) ? timestamp(asset.duration) : '—'),
+      make('td',bitRate ? `${bitRate.toFixed(2)} Mb/s` : '—'),state);
+  });
+  $('batch-summary').textContent = queue.length ? Object.entries(counts).map(([key,value]) => `${value} ${key}`).join(' · ') : '0 FILES';
+  $('batch-export').disabled = !queue.length || queue.some(entry => !entry.done);
+  $('batch-clear').disabled = !queue.length;
+}
+
+async function openEntry(entry) {
   const signal = resetSource();
-  status(`Opening ${selected.name}…`);
+  activeEntry = entry;
+  media = entry.media;
+  $('fps').value = media.fps || '';
+  renderQueue();
+  render();
+  status(`Opening ${entry.file.name}…`);
   try {
-    const result = await inspectFile(selected,signal);
+    const result = await inspectFile(entry.file,signal);
     if (signal.aborted) return result.dispose();
     cleanup = result.dispose;
-    file = selected;
-    media = result.media;
     showPreview([result.element],media.width && media.height ? media.width/media.height : 4);
-    render();
-    status(media.kind === 'image' ? media.name : `${media.name} · audio analysis is available on demand`);
+    setPlayback(media.kind === 'image' ? null : result.element,media.kind === 'video');
+    status(`${media.name} · ${entry.done ? 'inspection complete' : 'scanning locally'}`);
   } catch (error) {
     if (!signal.aborted) status(error.message);
   }
 }
 
+async function readMetadata(entry,signal) {
+  if (signal.aborted) return;
+  try {
+    const result = await inspectFile(entry.file,signal);
+    result.dispose();
+    if (signal.aborted) return;
+    entry.media = result.media;
+    if (entry.media.kind === 'video') entry.media.black = null;
+    entry.done = entry.media.kind === 'image';
+    if (!media && !activeEntry) void openEntry(entry);
+  } catch (error) {
+    if (signal.aborted) return;
+    entry.error = error.message;
+    entry.done = true;
+  }
+  renderQueue();
+}
+
+async function processQueue() {
+  if (processing) return;
+  processing = true;
+  const signal = batchController.signal;
+  try {
+    for (const entry of queue) {
+      await entry.metadata;
+      if (signal.aborted) break;
+      if (entry.done) continue;
+      const asset = entry.media;
+      try { asset.audio = await inspectAudio(entry.file,asset.duration,signal); }
+      catch (error) { if (!signal.aborted) asset.audioError = `Audio unavailable. ${error.message}`; }
+      if (signal.aborted) break;
+      if (entry === activeEntry) render();
+      if (asset.kind === 'video') {
+        let result;
+        try {
+          result = await inspectFile(entry.file,signal);
+          asset.black = await inspectBlackFrames(result.element,signal);
+        } catch (error) {
+          if (!signal.aborted) asset.blackError = `Black scan unavailable. ${error.message}`;
+        } finally {
+          result?.dispose();
+        }
+      }
+      if (signal.aborted) break;
+      entry.done = true;
+      renderQueue();
+      if (entry === activeEntry) {
+        render();
+        status(`${media.name} · inspection complete`);
+      }
+    }
+  } finally {
+    processing = false;
+    if (signal.aborted && queue.length) void processQueue();
+  }
+}
+
+function enqueue(files) {
+  const signal = batchController.signal;
+  for (const file of files) {
+    const entry = {file};
+    entry.metadata = metadataTail = metadataTail.then(() => readMetadata(entry,signal));
+    queue.push(entry);
+  }
+  renderQueue();
+  void processQueue();
+}
+
 function runDemo() {
-  resetSource();
+  const signal = resetSource();
+  renderQueue();
   const demo = createDemo(preset(),Number($('variant').value),$('stress').checked);
   media = demo.media;
+  const asset = media;
   const url = URL.createObjectURL(new Blob([demo.wav],{type:'audio/wav'}));
-  const playback = document.createElement('audio');
-  playback.controls = true;
-  playback.preload = 'none';
-  playback.src = url;
-  cleanup = () => { playback.pause(); playback.removeAttribute('src'); playback.load(); URL.revokeObjectURL(url); };
-  showPreview([demo.canvas,playback],demo.canvas.width/demo.canvas.height);
-  void scan(signal => analyzePCM([demo.tone],demo.rate,signal));
+  const element = document.createElement('audio');
+  element.controls = true;
+  element.preload = 'auto';
+  element.src = url;
+  cleanup = () => { element.pause(); element.removeAttribute('src'); element.load(); URL.revokeObjectURL(url); };
+  showPreview([demo.canvas,element],demo.canvas.width/demo.canvas.height);
+  setPlayback(element,true);
+  status('Analyzing synthetic audio…');
+  render();
+  void analyzePCM([demo.tone],demo.rate,signal).then(audio => {
+    if (signal.aborted) return;
+    asset.audio = audio;
+    status(`${asset.name} · audio analysis complete`);
+    render();
+  }).catch(error => { if (!signal.aborted) status(error.message); });
 }
+
+function download(content,format,basename) {
+  const type = {html:'text/html',md:'text/markdown',csv:'text/csv'}[format];
+  const url = URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${basename}.${format}`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+}
+
+$('batch-export').addEventListener('click',() => {
+  if (!queue.length || queue.some(entry => !entry.done)) return;
+  const entries = queue.map(entry => ({name:entry.file.name,checks:entryChecks(entry),issues:mediaIssues(entry.media)}));
+  const format = $('batch-format').value;
+  download(renderBatchCertificate(preset(),entries,format),format,'MediaSpecQC-batch-certificate');
+});
+
+$('batch-clear').addEventListener('click',() => {
+  batchController.abort();
+  batchController = new AbortController();
+  metadataTail = Promise.resolve();
+  queue = [];
+  if (activeEntry) {
+    resetSource();
+    status('Ready for local inspection.');
+  }
+  renderQueue();
+});
 
 function refreshPreset() {
   const profile = preset();
@@ -687,20 +1040,24 @@ function refreshPreset() {
   $('variant-label').hidden = $('variant').hidden = !profile.sizes || profile.sizes.length < 2;
   if (media?.synthetic) runDemo();
   else render();
+  renderQueue();
 }
 
 for (const profile of presets) $('preset').add(new Option(profile.name,profile.id));
 $('preset').addEventListener('change',refreshPreset);
 $('variant').addEventListener('change',() => { if (media?.synthetic) runDemo(); });
 $('demo').addEventListener('click',runDemo);
-$('fps').addEventListener('input',render);
-$('scan').addEventListener('click',() => {
-  const selected = file;
-  const duration = media.duration;
-  void scan(signal => inspectAudio(selected,duration,signal));
+$('fps').addEventListener('input',() => {
+  if (activeEntry) {
+    const fps = Number($('fps').value);
+    activeEntry.media.fps = fps > 0 ? fps : undefined;
+    activeEntry.media.fpsSource = 'reviewer supplied';
+  }
+  render();
+  renderQueue();
 });
 $('file').addEventListener('change',event => {
-  void loadFile(event.target.files[0]);
+  enqueue(event.target.files);
   event.target.value = '';
 });
 window.addEventListener('dragover',event => { if ([...event.dataTransfer.types].includes('Files')) event.preventDefault(); });
@@ -708,7 +1065,7 @@ window.addEventListener('drop',event => {
   if (!event.dataTransfer.files.length) return;
   event.preventDefault();
   $('drop').classList.remove('active');
-  void loadFile(event.dataTransfer.files[0]);
+  enqueue(event.dataTransfer.files);
 });
 $('drop').addEventListener('dragenter',() => $('drop').classList.add('active'));
 $('drop').addEventListener('dragleave',event => { if (!$('drop').contains(event.relatedTarget)) $('drop').classList.remove('active'); });
@@ -726,22 +1083,14 @@ $('signoff').addEventListener('submit',async event => {
     $('export-status').textContent = 'Approval requires a real asset with no failed checks. Select another disposition to export this result.';
     return;
   }
-  const report = {version:'1.0.0',project,reviewer,disposition,asset:media.name,
+  const report = {version:'2.0.0',project,reviewer,disposition,asset:media.name,
     preset:preset().name,scope:preset().note,date:new Date().toISOString(),
     source:media.synthetic ? 'Synthetic test · simulated delivery metadata' : 'Local browser inspection',
     notes:$('notes').value.trim(),rows:[...currentRows]};
   const format = event.submitter?.value || 'html';
   try {
     const token = await signReport(report);
-    const type = {html:'text/html',md:'text/markdown',csv:'text/csv'}[format];
-    const url = URL.createObjectURL(new Blob([renderReport(report,token,format)],{type:type+';charset=utf-8'}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `MediaSpecQC-signoff.${format}`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url),30000);
+    download(renderReport(report,token,format),format,'MediaSpecQC-signoff');
     $('export-status').textContent = `Signed ${format.toUpperCase()} report downloaded.`;
   } catch (error) {
     $('export-status').textContent = error.message;
