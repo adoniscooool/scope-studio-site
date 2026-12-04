@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4t9bvafcAwa8XNNJ+YSPOUhD+rQZ08HmmHViPmQ5ec4='; style-src 'sha256-yedpB4Xkp1tXdx/0XhZLwkQGKUzogfOnwX942FN43DM='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RedactLocal Studio</title>
+<style>:root{color-scheme:light;--ink:#1c2224;--muted:#535c5c;--line:#d2d2c8;--ground:#f3f2ea;--paper:#fcfbf5;--accent:#dcf07e;--dark:#22292b;font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink)}
+.shell{width:min(1480px,calc(100% - 72px));margin-inline:auto}
+.top{background:var(--dark);color:#fff;border-bottom:1px solid #454e4e}
+.mast,.top-links,.brand,.intro,.panel-head,.panel-foot,.export,.export-actions,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{min-height:67px}.brand{justify-content:flex-start;font-size:20px;font-weight:700;letter-spacing:-.04em}.brand b{color:#c2cbca}
+.logo{display:grid;align-content:center;gap:3px;background:var(--accent);width:30px;height:30px;padding:6px}
+.logo i{display:block;height:3px;background:var(--dark)}.logo i:nth-child(2){width:72%}
+.top-links{gap:24px}.top a{color:#fff;text-decoration:none;font-size:13px}.top a:hover{text-decoration:underline}
+.offline{font:11px ui-monospace,monospace;letter-spacing:.06em;color:#d7dfa9;white-space:nowrap}.offline i{display:inline-block;background:var(--accent);height:6px;width:6px;margin-right:5px;border-radius:50%}
+.intro{padding:34px 0 25px}.intro h1{font-size:clamp(32px,4.6vw,64px);margin:0;letter-spacing:-.075em;line-height:1}.intro p,.export p{color:var(--muted);margin:10px 0 0;font-size:14px;line-height:1.45}
+.sample-strip{display:grid;grid-template-columns:155px 1fr;border:1px solid var(--line);background:#eaeae0;margin-bottom:19px}
+.sample-title{padding:13px 14px;border-right:1px solid var(--line);font-size:13px}.sample-title small,.sample small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+#samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.sample{border:0;border-right:1px solid var(--line);background:transparent;text-align:left;padding:12px 14px;font-size:13px}.sample:last-child{border-right:0}.sample[aria-pressed=true]{background:var(--accent)}.sample:hover{background:#e0e8ac}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 276px;gap:14px}.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{border:1px solid var(--line);background:var(--paper);min-width:0}.panel-head{min-height:65px;padding:11px 13px;border-bottom:1px solid var(--line)}.panel-head h2,.export h2{font-size:16px;margin:0;letter-spacing:-.035em}.panel-head span{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+#source,#preview{display:block;margin:0;width:100%;height:350px;resize:none;border:0;border-radius:0;background:transparent;color:var(--ink);padding:15px;font:13px/1.55 ui-monospace,Menlo,monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+#preview{background:#eaeae2}.empty{color:var(--muted)}.redaction{background:#101112;color:var(--accent);font-weight:700}.redaction.block{color:#101112}
+.panel-foot{min-height:52px;border-top:1px solid var(--line);padding:8px 11px;color:var(--muted);font-size:10px;line-height:1.35}
+button,.button,select{font:600 12px Arial,Helvetica,sans-serif;color:var(--ink);border-radius:0}button,.button{cursor:pointer}button:disabled{cursor:default;opacity:.5}
+.secondary,.primary,select{border:1px solid #b8bcb1;padding:8px 10px;background:var(--paper);white-space:nowrap}.secondary:not(:disabled):hover,select:hover{background:#eaece0}.primary{background:var(--accent);border-color:#a2b252}.primary:not(:disabled):hover{background:#c7e35d}
+.import{position:relative;cursor:pointer}.import input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}.import:focus-within,:focus-visible{outline:2px solid #416300;outline-offset:2px}
+#categories{padding:5px 12px}.category,.finding{display:flex;gap:8px;align-items:center;font-size:12px;min-height:25px}.category span:last-child{margin-left:auto;font:11px ui-monospace,monospace;color:var(--muted)}input[type=checkbox]{accent-color:#303c16;margin:0;min-width:13px}
+.custom,.review{padding:9px 12px;border-top:1px solid var(--line);font-size:12px}.custom label,summary{font-weight:700}.custom textarea{display:block;width:100%;resize:vertical;margin-top:6px;padding:6px;font:11px/1.4 ui-monospace,monospace;border:1px solid var(--line);background:var(--ground);color:var(--ink)}
+summary{cursor:pointer;padding:3px 0}#findings{max-height:285px;overflow:auto}.finding{padding:4px 0;border-top:1px solid var(--line)}.finding label{flex:1;min-width:0}.finding code{display:block;color:var(--muted);overflow-wrap:anywhere}.jump{padding:4px 6px}
+.export{margin-top:14px;padding:15px;background:var(--dark);color:var(--paper);border:1px solid var(--dark)}.export p{color:#d2d8d6;font-size:12px;margin-top:5px}
+#status,#warning{font-size:12px;line-height:1.45;margin:10px 0}#status:empty{display:none}#warning{padding:8px;border-left:3px solid #7c8f32;background:#e7ead8}
+footer{border-top:1px solid var(--line);margin-top:18px;padding:12px 0;color:var(--muted);font-size:11px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:1100px){.shell{width:calc(100% - 38px)}.workspace{grid-template-columns:minmax(0,1fr) 238px}.panel-foot{flex-wrap:wrap}.export-actions{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}#categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}.shell{width:calc(100% - 28px)}.sample-strip{grid-template-columns:1fr}.sample-title{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:550px){.offline{display:none}.editors{grid-template-columns:1fr}#source,#preview{height:265px}#samples{grid-template-columns:repeat(2,minmax(0,1fr))}.sample:nth-child(-n+2){border-bottom:1px solid var(--line)}.sample:nth-child(even){border-right:0}.export{align-items:flex-start;flex-direction:column}.export-actions{justify-content:flex-start}.intro{align-items:flex-start}.intro p{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mast shell">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>RedactLocal <b>Studio</b></span></div>
+    <div class="top-links"><span class="offline"><i></i> OFFLINE WORKSPACE</span><a href="https://scopestudio.site/" target="_blank" rel="noopener noreferrer">Scope Studio ↗</a></div>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro" aria-labelledby="main-title">
+    <div><h1 id="main-title">Document redaction.</h1><p>Review sensitive text and export a clean copy with a separate audit certificate.</p></div>
+    <button id="clear" class="secondary">Clear session</button>
+  </section>
+  <section class="sample-strip" aria-label="Example documents">
+    <div class="sample-title"><strong>Sample documents</strong><small>Synthetic data</small></div><div id="samples"></div>
+  </section>
+  <section class="workspace" aria-label="Redaction workspace">
+    <div class="editors">
+      <article class="panel">
+        <div class="panel-head"><div><h2>Source text</h2><span id="source-name">Pasted or imported text</span></div><label class="import button secondary" for="file">Import file<input id="file" type="file" accept=".txt,.md,.html,.htm,.csv,.docx,.pdf"></label></div>
+        <label class="visually-hidden" for="source">Source text</label>
+        <textarea id="source" maxlength="500000" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder="Paste confidential text here, import a local document, or choose a synthetic sample above."></textarea>
+        <div class="panel-foot"><button id="manual" class="secondary">Mark selected text</button><span>TXT · MD · HTML · CSV · DOCX · PDF</span></div>
+      </article>
+      <article class="panel preview">
+        <div class="panel-head"><div><h2>Redacted preview</h2><span id="region-count">0 redaction regions</span></div><label class="visually-hidden" for="mode">Redaction mode</label><select id="mode"><option value="token">Typed tokens</option><option value="block">Black blocks</option><option value="pseudonym">Pseudonyms</option></select></div>
+        <pre id="preview" tabindex="0"></pre>
+        <div class="panel-foot"><span>HTML and PDF use black bars.</span><button id="copy" class="secondary">Copy clean text</button></div>
+      </article>
+    </div>
+    <aside class="controls panel" aria-label="Detection and review">
+      <div class="panel-head"><div><h2>Detection</h2><span id="finding-count">0 findings</span></div><button id="scan" class="primary">Scan text</button></div>
+      <div id="categories"></div>
+      <div class="custom"><label for="blocklist">Custom blocklist</label><textarea id="blocklist" rows="2" maxlength="10000" spellcheck="false" autocomplete="off" placeholder="One name or term per line"></textarea></div>
+      <details id="review" class="review"><summary>Review individual findings</summary><div id="findings"></div><button class="secondary" id="more" hidden>Show more findings</button></details>
+    </aside>
+  </section>
+  <section class="export" aria-label="Export">
+    <div><h2>Export clean copy</h2><p>Download the redacted document and its SHA-256 audit certificate.</p></div>
+    <div class="export-actions"><label class="visually-hidden" for="format">Export format</label><select id="format"><option value="txt">Plain text (.txt)</option><option value="md">Markdown (.md)</option><option value="html">Printable HTML (.html)</option><option value="pdf">Printable PDF (.pdf)</option></select><button id="download" class="primary">Download document</button><button id="certificate" class="secondary" disabled>Download audit</button></div>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <p id="warning" hidden></p>
+  <footer><span>RedactLocal Studio</span><span>v1.0.0 · Local processing</span></footer>
+</main>
+<script type="module">const categories = Object.freeze({
+  EMAIL: 'Email addresses',
+  PHONE: 'Phone numbers',
+  CARD: 'Credit cards',
+  BANK: 'Bank identifiers',
+  ID: 'Government IDs',
+  ADDRESS: 'Street addresses & ZIP',
+  MONEY: 'Fees & salaries',
+  SECURITY: 'IP addresses & credentials',
+  DOB: 'Dates of birth',
+  CUSTOM: 'Custom terms',
+});
+
+function luhn(value) {
+  if (!/^\d[\d -]*\d$/.test(value)) return false;
+  const digits = value.replace(/\D/g, '');
+  if (digits.length < 13 || digits.length > 19 || /^(\d)\1+$/.test(digits)) return false;
+  let sum = 0;
+  for (let offset = 0; offset < digits.length; offset++) {
+    const digit = Number(digits[digits.length - 1 - offset]);
+    const doubled = offset % 2 ? digit * 2 : digit;
+    sum += doubled > 9 ? doubled - 9 : doubled;
+  }
+  return sum % 10 === 0;
+}
+
+function validIPv6(value) {
+  const groups = value.split('::');
+  if (groups.length > 2) return false;
+  const parts = groups.flatMap(group => group ? group.split(':') : []);
+  let count = 0;
+  for (const [index, part] of parts.entries()) {
+    if (/^[\da-f]{1,4}$/i.test(part)) count++;
+    else if (index === parts.length - 1 && validIPv4(part)) count += 2;
+    else return false;
+  }
+  return groups.length === 2 ? count < 8 : count === 8;
+}
+
+function validIPv4(value) {
+  const parts = value.split('.');
+  return parts.length === 4 && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255);
+}
+
+function validPhone(value) {
+  const digits = value.split(/\s*(?:ext\.?|x)\s*/i)[0].replace(/\D/g, '');
+  if (/^(?:\d{4}[-.]\d{2}[-.]\d{2}|\d{2}[-.]\d{2}[-.]\d{4})$/.test(value)) return false;
+  return digits.length >= 8 && digits.length <= 15 && !luhn(value);
+}
+
+const month = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const date = String.raw`(?:\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}|\d{1,2}\s+${month}\.?\s+\d{4}|${month}\.?\s+\d{1,2},?\s+\d{4})\b`;
+const money = String.raw`(?:\d{1,3}(?:[,. \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?`;
+const code = '(?:USD|EUR|GBP|CNY|RMB)';
+const ibanLengths = { AL:28, AD:24, AT:20, AZ:28, BH:22, BE:16, BA:20, BR:29, BG:22, CR:22, HR:21, CY:28, CZ:24, DK:18, DO:28, EE:20, FO:18, FI:18, FR:27, GE:22, DE:22, GI:23, GR:27, GL:18, GT:28, HU:28, IS:26, IE:22, IL:23, IT:27, JO:30, KZ:20, XK:20, KW:30, LV:21, LB:28, LI:21, LT:20, LU:20, MT:31, MR:27, MU:30, MD:24, MC:27, ME:22, NL:18, MK:19, NO:15, PK:24, PS:29, PL:28, PT:25, QA:29, RO:24, SM:27, SA:24, RS:22, SK:24, SI:19, ES:24, SE:24, CH:21, TL:23, TN:24, TR:26, AE:23, GB:22, UA:29, VA:22, VG:24 };
+
+function ibans(source, add) {
+  for (const match of source.matchAll(/\b([A-Z]{2})\d{2}(?=[A-Z0-9 ]{11})/gi)) {
+    const length = ibanLengths[match[1].toUpperCase()];
+    if (!length) continue;
+    const candidate = new RegExp(String.raw`^(?:[A-Z0-9]{4} ){0,8}[A-Z0-9]+`, 'i').exec(source.slice(match.index, match.index + 45))?.[0] ?? '';
+    let letters = 0;
+    let end = 0;
+    while (end < candidate.length && letters < length) {
+      if (candidate[end] !== ' ') letters++;
+      end++;
+    }
+    const value = candidate.slice(0, end);
+    const compact = value.replace(/ /g, '').toUpperCase();
+    if (letters !== length || /[\p{L}\d_]/u.test(source[match.index + end] ?? '')) continue;
+    const rearranged = compact.slice(4) + compact.slice(0, 4);
+    let remainder = 0;
+    for (const char of rearranged) {
+      remainder = (remainder * (char >= 'A' ? 100 : 10) + parseInt(char, 36)) % 97;
+    }
+    if (remainder === 1) add('BANK', match.index, value);
+  }
+}
+
+function detect(source, { blocklist = [], manual = [] } = {}) {
+  const hits = [];
+  const add = (category, start, value, isManual = false) => {
+    if (hits.length >= 50_000) throw new RangeError('Too many findings. Split the document or shorten the blocklist.');
+    hits.push({ id: `${category}:${start}:${start + value.length}`, category, start, end: start + value.length, manual: isManual });
+  };
+  const scan = (category, expression, validate = () => true, capture = false) => {
+    for (const match of source.matchAll(expression)) {
+      const [start, end] = match.indices[capture ? 1 : 0];
+      const value = source.slice(start, end);
+      if (validate(value)) add(category, start, value);
+    }
+  };
+
+  scan('EMAIL', /(?<![\w.+-])[\p{L}\d.!#$%&'*+\/=?^_`{|}~-]+@(?:[\p{L}\d](?:[\p{L}\d-]*[\p{L}\d])?\.)+[\p{L}]{2,63}(?![\p{L}\d_-])/gdu);
+  scan('CARD', /(?<!\d)(?:\d[ -]?){12,18}\d(?![ -]?\d)/gd, luhn);
+  scan('PHONE', /(?<![\w+])(?:\+\d{1,3}[ .()-]*\d(?:[ .()-]?\d){6,13}|(?:\+?1[ .-]?)?(?:\(\d{3}\)[ .-]?|\d{3}[ .-])\d{3}[ .-]\d{4}|(?:0\d{1,4}[ .-])(?:\d[ .-]?){6,10}\d|\b[2-9]\d{2}[2-9]\d{6}\b)(?:[ \t]*(?:ext\.?|x)[ \t]*\d{1,6})?(?![\w])/gdi, validPhone);
+  ibans(source, add);
+  scan('BANK', /\b(?:SWIFT(?:[ /-]BIC)?|BIC)(?:[ \t]+code)?[ \t]*[:#=]?[ \t]*([A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?)\b/gdi, undefined, true);
+  scan('BANK', /\b(?:ABA(?:[ \t]+routing)?|routing(?:[ \t]+(?:number|no\.?))?|(?:bank[ \t]+)?(?:account|acct)(?:[ \t]+(?:number|no\.?|num))?|sort[ \t]+code|IBAN)[ \t]*[:#=]?[ \t]*([A-Z]{2}\d{2}(?:[A-Z\d]{4}[ \t]){2,7}[A-Z\d]{1,4}|\d(?:[ \t-]?\d){5,33}|[A-Z]{2}\d{2}[A-Z\d]{10,30})(?!\w)/gdi, undefined, true);
+  scan('ID', /(?<!\d)(?!000|666|9\d\d)\d{3}[- ](?!00)\d{2}[- ](?!0000)\d{4}(?!\d)/gd);
+  scan('ID', /\b(?:SSN|social security(?: number)?|passport(?: (?:number|no\.?))?|national[ -]ID(?:[ \t]+number)?|taxpayer[ -]ID)[ \t]*[:#=]?[ \t]*([A-Z0-9](?:[ -]?[A-Z0-9]){4,19})(?!\w)/gdi, value => /\d/.test(value), true);
+  scan('ADDRESS', /\b\d{1,6}[A-Z]?[ \t]+(?:[\p{L}\d][\p{L}\d.'’-]*[ \t]+){1,7}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Terrace|Ter|Circle|Cir|Parkway|Pkwy|Square|Sq)\b\.?(?:[ \t]*(?:,?[ \t]*(?:Suite|Ste|Apt|Unit|Floor|Fl|#)[ \t]*[\w-]+))?/gdiu);
+  scan('ADDRESS', /\b(?:(?:ZIP(?:[ \t]+code)?|postal[ \t]+code)[ \t]*[:#=]?[ \t]*|(?:,|\b(?:AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY))[ \t]+)(\d{5}(?:-\d{4})?)(?![\w-])/gd, undefined, true);
+  scan('ADDRESS', /\b(?:zip(?:[ \t]+code)?|postal[ \t]+code)[ \t]*[:#=]?[ \t]*(\d{5}(?:-\d{4})?)(?![\w-])/gdi, undefined, true);
+  scan('ADDRESS', /(?<!\d)\d{5}-\d{4}(?!\d)/gd);
+  scan('MONEY', new RegExp(String.raw`(?:(?:US\$|CN[¥￥]|[$€£¥￥]|\b${code}\b)[ \t]*[-−]?[ \t]*${money}(?!\d)|(?<![\w.])${money}[ \t]*(?:\b${code}\b|[€£¥￥元]))`, 'gdi'));
+  scan('SECURITY', /(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)/gd, validIPv4);
+  scan('SECURITY', /(?<![\w:])(?:[a-f0-9]{0,4}:){2,7}(?:[a-f0-9]{0,4}(?:\.\d{1,3}){3}|[a-f0-9]{0,4})(?![\w:])/gdi, validIPv6);
+  scan('SECURITY', /\b(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{12,}|(?:AKIA|ASIA)[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{12,})\b/gd);
+  scan('SECURITY', /\b(?:api[ _-]?key|(?:aws[ _-]?)?(?:secret[ _-]?access[ _-]?key|(?:client[ _-]?)?secret)|(?:access[ _-]?)?token|password|authorization)["']?[ \t]*[:=][ \t]*"([^"\r\n]{1,2048})"/gdi, undefined, true);
+  scan('SECURITY', /\b(?:api[ _-]?key|(?:aws[ _-]?)?(?:secret[ _-]?access[ _-]?key|(?:client[ _-]?)?secret)|(?:access[ _-]?)?token|password|authorization)["']?[ \t]*[:=][ \t]*'([^'\r\n]{1,2048})'/gdi, undefined, true);
+  scan('SECURITY', /(?:\b(?:api[ _-]?key|(?:client[ _-]?)?secret|(?:aws[ _-]?)?secret[ _-]?access[ _-]?key|(?:access[ _-]?)?token|password|authorization)["']?[ \t]*[:=][ \t]*["']?(?:Bearer[ \t]+)?|\bBearer[ \t]+)([A-Z0-9_./+@!$%&*?~#=-]{6,})/gdi, undefined, true);
+  scan('DOB', new RegExp(String.raw`\b(?:date of birth|birth[ \t]?date|d\.?o\.?b\.?|born(?: on)?)[ \t]*[:=]?[ \t]*(${date})`, 'gdi'), undefined, true);
+
+  for (const term of new Set(blocklist.map(value => value.trim()).filter(Boolean))) {
+    const literal = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    scan('CUSTOM', new RegExp(literal, 'gdiu'));
+  }
+  for (const { start, end } of manual) {
+    if (Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= source.length && end > start) {
+      add('CUSTOM', start, source.slice(start, end), true);
+    }
+  }
+  const unique = new Map(hits.map(hit => [hit.id, hit]));
+  return [...unique.values()].sort((a, b) => a.start - b.start || b.end - a.end || a.category.localeCompare(b.category));
+}
+
+const utf8 = new TextDecoder('utf-8', { fatal: true });
+const latin = new TextDecoder('windows-1252');
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const MAX_TEXT_LENGTH = 500_000;
+
+const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', euro: '€', pound: '£', yen: '¥', copy: '©', commat: '@', period: '.', colon: ':', sol: '/', hyphen: '-', lowbar: '_', num: '#', dollar: '$', lpar: '(', rpar: ')', plus: '+', Tab: '\t', NewLine: '\n' };
+
+function unescapeEntities(text) {
+  return text.replace(/&(#x[\da-f]+|#\d+|[a-z][a-z0-9]+);/gi, (whole, entity) => {
+    if (entity[0] !== '#') return Object.hasOwn(entities, entity) ? entities[entity] : whole;
+    const hex = entity[1].toLowerCase() === 'x';
+    const code = parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
+    return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : '�';
+  });
+}
+
+const markupTokens = /<[!]--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?\]\]>|<\/?[a-z!][\w:!-]*(?:"[^"]*"|'[^']*'|[^'"<>])*?>|[^<]+|</gi;
+
+function htmlToText(html) {
+  let ignored = '';
+  const pieces = [];
+  for (const [token] of html.matchAll(markupTokens)) {
+    if (token.startsWith('<') && token !== '<') {
+      const tag = /^<(\/?)([\w-]+)/.exec(token);
+      if (!tag) continue;
+      const [, closing, name] = tag;
+      const lower = name.toLowerCase();
+      if (ignored) {
+        if (closing && lower === ignored) ignored = '';
+      } else if (!closing && /^(?:script|style|title|template)$/.test(lower)) {
+        ignored = lower;
+      } else if (/^(?:br|p|div|li|section|article|main|header|footer|address|pre|h[1-6]|tr|hr)$/.test(lower)) {
+        pieces.push('\n');
+      } else if (closing && /^(?:td|th)$/.test(lower)) {
+        pieces.push('\t');
+      }
+    } else if (!ignored) {
+      pieces.push(unescapeEntities(token));
+    }
+  }
+  return pieces.join('').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function wordText(xml) {
+  const prefixes = [...xml.matchAll(/\bxmlns:([\w.-]+)\s*=\s*["'](?:http:\/\/schemas\.openxmlformats\.org\/wordprocessingml\/2006\/main|http:\/\/purl\.oclc\.org\/ooxml\/wordprocessingml\/main)["']/g)].map(match => match[1]);
+  if (!prefixes.length) throw new Error('Unsupported Word document XML.');
+  let capture = false;
+  const pieces = [];
+  for (const [token] of xml.matchAll(markupTokens)) {
+    const tag = /^<(\/?)([\w.-]+):([\w.-]+)\b/.exec(token);
+    if (tag && prefixes.includes(tag[2])) {
+      const [, closing, , name] = tag;
+      if (name === 't') capture = !closing && !token.endsWith('/>');
+      if (closing && name === 'p' || !closing && /^(?:br|cr)$/.test(name)) pieces.push('\n');
+      if (!closing && name === 'tab') pieces.push('\t');
+    } else if (capture && (!token.startsWith('<') || token === '<')) {
+      pieces.push(unescapeEntities(token));
+    }
+  }
+  return pieces.join('').replace(/\n$/, '');
+}
+
+async function inflate(bytes, format, limit = MAX_FILE_BYTES) {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format)).getReader();
+  const parts = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) throw new Error('Expanded file exceeds the import limit.');
+      parts.push(value);
+    }
+  } finally {
+    await reader.cancel();
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+
+function crc32(bytes) {
+  let crc = -1;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ -1) >>> 0;
+}
+
+async function docx(bytes) {
+  if (bytes.length < 22) throw new Error('Invalid DOCX archive.');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const u16 = at => view.getUint16(at, true);
+  const u32 = at => view.getUint32(at, true);
+  let eocd = bytes.length - 22;
+  const floor = Math.max(0, eocd - 65535);
+  while (eocd >= floor && (u32(eocd) !== 0x06054b50 || eocd + 22 + u16(eocd + 20) !== bytes.length)) eocd--;
+  if (eocd < floor || u16(eocd + 4) || u16(eocd + 6) || u16(eocd + 8) !== u16(eocd + 10)) {
+    throw new Error('Invalid or split DOCX archive.');
+  }
+  const directory = u32(eocd + 16);
+  const limit = directory + u32(eocd + 12);
+  if (limit > eocd) throw new Error('Invalid DOCX directory.');
+  let position = directory;
+  for (let index = 0; index < u16(eocd + 10); index++) {
+    if (position + 46 > limit || u32(position) !== 0x02014b50) throw new Error('Invalid DOCX directory entry.');
+    const nameLength = u16(position + 28);
+    const next = position + 46 + nameLength + u16(position + 30) + u16(position + 32);
+    if (next > limit) throw new Error('Invalid DOCX directory entry.');
+    const name = latin.decode(bytes.subarray(position + 46, position + 46 + nameLength));
+    if (name === 'word/document.xml') {
+      const flags = u16(position + 8);
+      const method = u16(position + 10);
+      const size = u32(position + 20);
+      const expanded = u32(position + 24);
+      const local = u32(position + 42);
+      if (flags & 1 || (method !== 0 && method !== 8) || expanded > MAX_FILE_BYTES ||
+          local + 30 > directory || u32(local) !== 0x04034b50 || u16(local + 8) !== method || u16(local + 6) & 1) {
+        throw new Error('Unsupported DOCX entry.');
+      }
+      const start = local + 30 + u16(local + 26) + u16(local + 28);
+      if (start + size > directory) throw new Error('Truncated DOCX entry.');
+      const data = bytes.subarray(start, start + size);
+      const plain = method === 0 ? data : await inflate(data, 'deflate-raw', expanded);
+      if (plain.length !== expanded || crc32(plain) !== u32(position + 16)) throw new Error('Corrupt DOCX entry.');
+      return wordText(decodeText(plain));
+    }
+    position = next;
+  }
+  throw new Error('DOCX does not contain word/document.xml.');
+}
+
+function decodeText(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le', { fatal: true }).decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be', { fatal: true }).decode(bytes);
+  try {
+    return utf8.decode(bytes);
+  } catch {
+    return latin.decode(bytes);
+  }
+}
+
+function pdfString(raw) {
+  const bytes = [];
+  if (raw[0] === '<') {
+    let digits = raw.slice(1, -1).replace(/\s/g, '');
+    if (digits.length % 2) digits += '0';
+    for (let index = 0; index < digits.length; index += 2) bytes.push(parseInt(digits.slice(index, index + 2), 16));
+  } else {
+    const escapes = { n: 10, r: 13, t: 9, b: 8, f: 12 };
+    for (let index = 1; index < raw.length - 1; index++) {
+      let char = raw[index];
+      if (char !== '\\') {
+        bytes.push(char.charCodeAt(0));
+        continue;
+      }
+      char = raw[++index];
+      if (char === '\r' && raw[index + 1] === '\n') index++;
+      if (char === '\r' || char === '\n') continue;
+      if (/[0-7]/.test(char)) {
+        const octal = /^[0-7]{1,3}/.exec(raw.slice(index, index + 3))[0];
+        bytes.push(parseInt(octal, 8));
+        index += octal.length - 1;
+      } else if (char !== undefined) {
+        bytes.push(escapes[char] ?? char.charCodeAt(0));
+      }
+    }
+  }
+  const data = Uint8Array.from(bytes);
+  return data[0] === 0xfe && data[1] === 0xff ? new TextDecoder('utf-16be').decode(data) : latin.decode(data);
+}
+
+function pdfText(content) {
+  const tokens = /%[^\r\n]*|\(|<[\da-f\s]*>|<<|>>|\[|\]|\/[^\s[\]()<>%/]+|[^\s[\]()<>%/]+/gi;
+  let active = false;
+  let array = false;
+  let strings = [];
+  const pieces = [];
+  for (let match; (match = tokens.exec(content));) {
+    let token = match[0];
+    if (token[0] === '%') continue;
+    if (token === '(') {
+      let depth = 1;
+      let end = tokens.lastIndex;
+      while (end < content.length && depth) {
+        if (content[end] === '\\') end++;
+        else if (content[end] === '(') depth++;
+        else if (content[end] === ')') depth--;
+        end++;
+      }
+      token = content.slice(match.index, end);
+      tokens.lastIndex = end;
+      if (active && !depth) strings.push(pdfString(token));
+    } else if (token === 'BT') {
+      active = true;
+      array = false;
+      strings = [];
+    } else if (active && token === 'ET') {
+      active = false;
+      pieces.push('\n');
+    } else if (active && token[0] === '<' && token !== '<<') {
+      strings.push(pdfString(token));
+    } else if (active && token === '[') {
+      array = true;
+      strings = [];
+    } else if (active && token === ']') {
+      array = false;
+    } else if (active && array && Number(token) <= -220) {
+      strings.push(' ');
+    } else if (active && /^(?:Tj|TJ|'|")$/.test(token)) {
+      if (token === "'" || token === '"') pieces.push('\n');
+      pieces.push(strings.join(''));
+      strings = [];
+    } else if (active && /^(?:Td|TD|Tm|T\*)$/.test(token)) {
+      pieces.push('\n');
+      strings = [];
+    }
+  }
+  return pieces.join('');
+}
+
+async function pdf(bytes) {
+  // One code unit per byte is required to preserve binary stream offsets.
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 16384) binary += String.fromCharCode(...bytes.subarray(offset, offset + 16384));
+  if (!/^%PDF-/.test(binary) || /\/Encrypt\b/.test(binary)) throw new Error('Invalid or encrypted PDF.');
+  const headers = /<<(?:[^<>]|<(?!<)|>(?!>)){0,16384}?>>[ \t\r\n]*stream(?:\r\n|\r|\n)/g;
+  const pieces = [];
+  let expandedTotal = 0;
+  let textTotal = 0;
+  for (let match; (match = headers.exec(binary));) {
+    const start = headers.lastIndex;
+    const length = /\/Length\s+(\d+)\b(?!\s+\d+\s+R\b)/.exec(match[0]);
+    const indirect = /\/Length\s+(\d+)\s+(\d+)\s+R\b/.exec(match[0]);
+    const resolved = indirect && new RegExp(String.raw`(?:^|[\r\n])${indirect[1]}\s+${indirect[2]}\s+obj\s+(\d+)\s+endobj\b`).exec(binary);
+    const count = Number((length || resolved)?.[1]);
+    const end = start + count;
+    if (!Number.isSafeInteger(count) || end > bytes.length || !/^(?:\r\n|\n|\r)?endstream\b/.test(binary.slice(end, end + 15))) continue;
+    headers.lastIndex = end + 9;
+    if (/\/Subtype\s*\/(?:Image|XML)\b|\/Type\s*\/(?:ObjStm|XRef)\b/.test(match[0])) continue;
+    let content;
+    if (/\/Filter\s*(?:\/FlateDecode\b|\[\s*\/FlateDecode\s*\])/.test(match[0]) && !/\/DecodeParms\b/.test(match[0])) {
+      const plain = await inflate(bytes.subarray(start, end), 'deflate', MAX_FILE_BYTES - expandedTotal);
+      expandedTotal += plain.length;
+      // Recover raw byte values for PDF literal strings.
+      content = '';
+      for (let offset = 0; offset < plain.length; offset += 16384) content += String.fromCharCode(...plain.subarray(offset, offset + 16384));
+    } else if (!/\/Filter\b/.test(match[0])) {
+      content = binary.slice(start, end);
+    } else continue;
+    const extracted = pdfText(content).trim();
+    textTotal += extracted.length;
+    if (textTotal > MAX_TEXT_LENGTH) throw new Error('Extracted PDF exceeds the text limit.');
+    if (extracted) pieces.push(extracted);
+  }
+  if (!pieces.length) throw new Error('No supported text layer found in this PDF. Scans require OCR before import.');
+  return pieces.join('\n\n');
+}
+
+async function parseFile(file) {
+  const extension = file.name.split('.').at(-1).toLowerCase();
+  if (!['txt', 'md', 'html', 'htm', 'csv', 'docx', 'pdf'].includes(extension)) throw new Error('Unsupported file type.');
+  if (file.size > MAX_FILE_BYTES) throw new Error('File exceeds 20 MiB.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const decoded = extension === 'docx' ? await docx(bytes)
+    : extension === 'pdf' ? await pdf(bytes)
+    : /^(?:html|htm)$/.test(extension) ? htmlToText(decodeText(bytes))
+    : decodeText(bytes);
+  const text = decoded.replace(/\r\n?/g, '\n');
+  if (!text.trim()) throw new Error('No text found.');
+  if (text.length > MAX_TEXT_LENGTH) throw new Error('Extracted text exceeds 500,000 characters.');
+  const notes = {
+    pdf: 'Basic PDF text extraction can omit or reorder content. Compare the extracted text with the source before exporting.',
+    docx: 'Imported the main Word document text. Headers, footers, comments, images and attachments are omitted.',
+    html: 'Imported HTML text. Scripts, styles and markup are discarded. Review the extracted text before exporting.',
+    htm: 'Imported HTML text. Scripts, styles and markup are discarded. Review the extracted text before exporting.',
+  };
+  return { text, bytes, warning: notes[extension] ?? '' };
+}
+
+
+function redact(source, selected, mode = 'token') {
+  if (!['token', 'block', 'pseudonym'].includes(mode)) throw new TypeError('Unknown redaction mode.');
+  const hits = [...new Map(selected.map(hit => [`${hit.category}:${hit.start}:${hit.end}`, hit])).values()]
+    .sort((a, b) => a.start - b.start || b.end - a.end || a.category.localeCompare(b.category));
+  const unions = [];
+  const counts = Object.fromEntries(Object.keys(categories).map(key => [key, 0]));
+  for (const hit of hits) {
+    if (!Object.hasOwn(counts, hit.category) || !Number.isInteger(hit.start) || !Number.isInteger(hit.end) ||
+        hit.start < 0 || hit.end <= hit.start || hit.end > source.length) throw new RangeError('Invalid redaction span.');
+    const start = hit.start > 0 && /[\uDC00-\uDFFF]/.test(source[hit.start]) && /[\uD800-\uDBFF]/.test(source[hit.start - 1])
+      ? hit.start - 1 : hit.start;
+    const end = hit.end < source.length && /[\uD800-\uDBFF]/.test(source[hit.end - 1]) && /[\uDC00-\uDFFF]/.test(source[hit.end])
+      ? hit.end + 1 : hit.end;
+    counts[hit.category]++;
+    const previous = unions.at(-1);
+    if (previous && start < previous.end) {
+      previous.end = Math.max(previous.end, end);
+      previous.categories.add(hit.category);
+    } else {
+      unions.push({ start, end, categories: new Set([hit.category]) });
+    }
+  }
+
+  const aliases = new Map();
+  let clients = 0;
+  let people = 0;
+  const pieces = [];
+  let cursor = 0;
+  for (const span of unions) {
+    if (span.start > cursor) pieces.push({ text: source.slice(cursor, span.start), redacted: false });
+    let replacement = '████████';
+    if (mode === 'token') replacement = `[REDACTED:${[...span.categories].join('+')}]`;
+    if (mode === 'pseudonym') {
+      const key = source.slice(span.start, span.end).normalize('NFC').toLowerCase();
+      if (!aliases.has(key)) {
+        if (span.categories.has('CUSTOM') && span.categories.size === 1) {
+          let number = ++clients;
+          let letters = '';
+          while (number > 0) {
+            number--;
+            letters = String.fromCharCode(65 + number % 26) + letters;
+            number = Math.floor(number / 26);
+          }
+          aliases.set(key, `[CLIENT_${letters}]`);
+        } else {
+          aliases.set(key, `[PERSON_${++people}]`);
+        }
+      }
+      replacement = aliases.get(key);
+    }
+    pieces.push({ text: replacement, redacted: true });
+    cursor = span.end;
+  }
+  if (cursor < source.length) pieces.push({ text: source.slice(cursor), redacted: false });
+  return { text: pieces.map(piece => piece.text).join(''), pieces, counts, regions: unions.length, mode };
+}
+
+function escapeHTML(value) {
+  const chars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return value.replace(/[&<>"']/g, char => chars[char]);
+}
+
+function csvCell(value) {
+  const text = String(value);
+  const safe = /^[\s\u0000-\u001f]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\t\r\n]/u.test(text) ? "'" + text : text;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
+function printableHTML(result) {
+  const content = result.pieces.map(piece => piece.redacted
+    ? '<span class="bar" aria-label="Redacted"></span>'
+    : escapeHTML(piece.text)).join('');
+  return `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Redacted document</title>
+<style>body{margin:2.5rem auto;max-width:75ch;padding:0 1.5rem;background:#fff;color:#111}
+main{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,monospace}
+.bar{display:inline-block;width:8ch;height:.9em;background:#000;border:1px solid #000;vertical-align:baseline;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media print{body{margin:0;max-width:none;padding:0}.bar{background:#000;border:0;border-bottom:.9em solid #000;height:0}}</style>
+<main>${content}</main></html>\n`;
+}
+
+function markdown(result) {
+  let length = 3;
+  for (const [run] of result.text.matchAll(/`{3,}/g)) length = Math.max(length, run.length + 1);
+  const fence = '`'.repeat(length);
+  return `${fence}\n${result.text}${result.text.endsWith('\n') ? '' : '\n'}${fence}\n`;
+}
+
+async function sha256(value) {
+  const input = typeof value === 'string' ? new TextEncoder().encode(value)
+    : value instanceof Blob ? await value.arrayBuffer() : value;
+  const digest = await crypto.subtle.digest('SHA-256', input);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function audit({ original, source, output, format, result, date = new Date() }) {
+  const [originalHash, outputHash] = await Promise.all([sha256(original), sha256(output)]);
+  return [
+    'REDACTLOCAL STUDIO v1.0.0',
+    'REDACTION AUDIT CERTIFICATE',
+    `Generated (UTC): ${date.toISOString()}`,
+    `Input fingerprint scope: ${source === 'file' ? 'Original file bytes' : 'Entered text (UTF-8)'}`,
+    `Original SHA-256: ${originalHash}`,
+    `Output format: ${format}`,
+    `Output SHA-256: ${outputHash}`,
+    `Redaction mode: ${format === 'HTML' || format === 'PDF' ? 'Black bars' : result.mode}`,
+    `Merged redaction regions: ${result.regions}`,
+    '',
+    'Selected findings before overlap merge',
+    ...Object.entries(categories).map(([key, label]) => `${label}: ${result.counts[key]}`),
+    '',
+    'This local record describes the selections and output bytes. It is unsigned.',
+    '',
+  ].join('\n');
+}
+
+// PDF pages embed only freshly painted redacted pixels.
+function pdfFromImages(images, width, height) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let size = 0;
+  const append = value => {
+    const bytes = typeof value === 'string' ? encoder.encode(value) : value;
+    chunks.push(bytes);
+    size += bytes.length;
+  };
+  const object = (id, content, stream) => {
+    offsets[id] = size;
+    append(`${id} 0 obj\n${content}\n`);
+    if (stream) {
+      append('stream\n');
+      append(stream);
+      append('\nendstream\n');
+    }
+    append('endobj\n');
+  };
+
+  append('%PDF-1.4\n');
+  append(Uint8Array.of(37, 226, 227, 207, 211, 10));
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  const ids = images.map((_, index) => 3 + index * 3);
+  object(2, `<< /Type /Pages /Count ${ids.length} /Kids [${ids.map(id => `${id} 0 R`).join(' ')}] >>`);
+  images.forEach((image, index) => {
+    const page = ids[index];
+    object(page, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${page + 1} 0 R >> >> /Contents ${page + 2} 0 R >>`);
+    object(page + 1, `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.length} >>`, image);
+    const paint = encoder.encode('q\n612 0 0 792 0 0 cm\n/Im0 Do\nQ\n');
+    object(page + 2, `<< /Length ${paint.length} >>`, paint);
+  });
+  const xref = size;
+  append(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+  for (const offset of offsets.slice(1)) append(`${String(offset).padStart(10, '0')} 00000 n \n`);
+  append(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+async function renderPDF(result) {
+  const canvas = document.createElement('canvas');
+  const width = canvas.width = 1224;
+  const height = canvas.height = 1584;
+  const context = canvas.getContext('2d', { alpha: false });
+  const margin = 84;
+  const lineHeight = 34;
+  const barWidth = 112;
+  const images = [];
+  let x;
+  let y;
+  const reset = () => {
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = '#000';
+    context.font = '23px monospace';
+    context.textBaseline = 'alphabetic';
+    x = margin;
+    y = margin + lineHeight;
+  };
+  const save = async () => {
+    if (images.length >= 150) throw new Error('This document exceeds the 150-page PDF export limit. Use HTML or TXT.');
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.93));
+    if (!blob) throw new Error('Could not render the PDF page.');
+    images.push(new Uint8Array(await blob.arrayBuffer()));
+    reset();
+  };
+  const newline = () => {
+    x = margin;
+    y += lineHeight;
+  };
+  reset();
+  const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  for (const piece of result.pieces) {
+    if (piece.redacted) {
+      if (x + barWidth > width - margin) newline();
+      if (y > height - margin) await save();
+      context.fillRect(x, y - 19, barWidth, 20);
+      x += barWidth;
+      continue;
+    }
+    for (const { segment } of segmenter.segment(piece.text)) {
+      if (/^\r?\n$|^\r$/.test(segment)) {
+        newline();
+        if (y > height - margin) await save();
+        continue;
+      }
+      const value = segment === '\t' ? '    ' : segment;
+      const advance = context.measureText(value).width;
+      if (x + advance > width - margin) newline();
+      if (y > height - margin) await save();
+      context.fillText(value, x, y);
+      x += advance;
+    }
+  }
+  if (x !== margin || y !== margin + lineHeight || !images.length) await save();
+  return pdfFromImages(images, width, height);
+}
+
+const samples = [
+  {
+    id: 'nda', label: 'M&A NDA', detail: 'Confidentiality agreement', terms: ['Alder Quay Holdings', 'Project Larkspur', 'Mara Vale'],
+    text: `MUTUAL CONFIDENTIALITY AGREEMENT
+Project Larkspur · Draft for counsel review
+
+01  PARTIES
+Alder Quay Holdings proposes a private acquisition discussion. Deal counsel: Mara Vale (mara.vale@example.com), +44 20 7946 0958.
+
+02  PERMITTED PURPOSE
+The review team may evaluate a potential transaction. Limit circulation to named representatives with a need to know.
+
+03  ADVISORY FEE
+The illustrative diligence fee is USD 145,000.00, payable upon written authorization.
+
+04  NOTICE ADDRESS
+184 Harbor Lane, Suite 400
+Boston, MA 02110
+
+05  TERM
+Confidentiality obligations continue for three years after disclosure.
+`,
+  },
+  {
+    id: 'invoice', label: 'Retainer invoice', detail: 'Client billing & bank details', terms: ['Juniper Signal Studio', 'North Jetty Labs'],
+    text: `JUNIPER SIGNAL STUDIO
+Private invoice INV-DEMO-024
+
+BILL TO
+North Jetty Labs
+72 Beacon Street, Floor 3
+Portland, ME 04101
+ap@example.com · (207) 555-0142
+
+SERVICES
+Strategy and production retainer: €12.450,00
+Prior reference card: 4111 1111 1111 1111
+
+WIRE INSTRUCTIONS
+IBAN: GB82 WEST 1234 5698 7654 32
+SWIFT/BIC: WESTGB2L
+ABA routing: 021000021
+Account number: 0041827365
+
+Payment due within 30 days. Synthetic training record.
+`,
+  },
+  {
+    id: 'support', label: 'Support log', detail: 'Credentials & network traces', terms: ['Cinderwick Systems'],
+    text: `CINDERWICK SYSTEMS / INCIDENT HANDOFF
+Synthetic ticket S-082 · Internal only
+
+09:41  Reporter: support@example.net from 192.0.2.42
+09:43  Edge request seen at 2001:db8::25.
+09:45  User pasted a development credential:
+       api_key=sk-demo-only-NotLive123456789
+09:46  Repo credential in deployment log:
+       ghp_DemoPlaceholder123456789012345678
+09:48  Cloud access key reference: AKIAFAKEDEMO00000000
+09:50  Callback requested on +1 415 555 0134.
+
+HANDOFF
+Rotate exposed test credentials and reissue the incident summary.
+`,
+  },
+  {
+    id: 'offer', label: 'HR offer letter', detail: 'Identity & salary information', terms: ['Ren Ito', 'Fieldglass Workshop'],
+    text: `FIELDGLASS WORKSHOP
+Private employment offer · Example only
+
+Dear Ren Ito,
+
+We are pleased to offer the role of Senior Operations Analyst. Your starting salary will be £82,500 per year. A provisional relocation allowance of CNY 18,000 is available by approval.
+
+CANDIDATE RECORD
+Email: ren.ito@example.org
+DOB: 1992-07-18
+SSN: 123-45-6789
+Passport number: X00012345
+National ID: SAMPLE99827
+
+Please return the signed offer to People Operations within seven days.
+`,
+  },
+];
+
+
+const byId = id => document.getElementById(id);
+const ui = Object.fromEntries([
+  'source', 'file', 'source-name', 'preview', 'mode', 'blocklist', 'samples', 'categories', 'review',
+  'findings', 'more', 'format', 'download', 'certificate', 'status', 'warning', 'clear', 'scan',
+  'manual', 'copy', 'region-count', 'finding-count',
+].map(id => [id, byId(id)]));
+const enabled = new Set(Object.keys(categories));
+const excluded = new Set();
+const categoryControls = new Map();
+let manual = [];
+let hits = [];
+let result = redact('', []);
+let originalFile = null;
+let activeSample = null;
+let latestCertificate = null;
+let revision = 0;
+let importRequest = 0;
+let scanning = false;
+let scanError = false;
+let exporting = false;
+let scanTimer;
+let visibleHits = 100;
+
+const status = text => { ui.status.textContent = text; };
+const warning = text => {
+  ui.warning.textContent = text;
+  ui.warning.hidden = !text;
+};
+const textNode = (tag, text, className) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
+
+function updateActions() {
+  const ready = Boolean(ui.source.value.trim()) && !scanning && !scanError;
+  ui.download.disabled = !ready || exporting;
+  ui.copy.disabled = !ready;
+  ui.manual.disabled = !ui.source.value;
+  ui.certificate.disabled = !latestCertificate || exporting;
+}
+
+function invalidate() {
+  revision++;
+  latestCertificate = null;
+  updateActions();
+}
+
+function renderFindings() {
+  if (!ui.review.open) return;
+  const rows = document.createDocumentFragment();
+  for (const hit of hits.slice(0, visibleHits)) {
+    const row = textNode('div', '', 'finding');
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = 'hit-' + hit.id;
+    label.htmlFor = checkbox.id;
+    checkbox.disabled = !enabled.has(hit.category);
+    checkbox.checked = !checkbox.disabled && !excluded.has(hit.id);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) excluded.delete(hit.id);
+      else excluded.add(hit.id);
+      invalidate();
+      renderPreview();
+    });
+    const value = ui.source.value.slice(hit.start, hit.end);
+    label.append(textNode('span', hit.manual ? 'Manual selection' : categories[hit.category]),
+      textNode('code', value.length > 110 ? value.slice(0, 110) + '…' : value));
+    const jump = textNode('button', 'View', 'secondary jump');
+    jump.setAttribute('aria-label', 'View finding in source text');
+    jump.addEventListener('click', () => {
+      ui.source.focus();
+      ui.source.setSelectionRange(hit.start, hit.end);
+    });
+    row.append(checkbox, label, jump);
+    rows.append(row);
+  }
+  if (!hits.length) rows.append(textNode('p', 'No findings to review.'));
+  ui.findings.replaceChildren(rows);
+  ui.more.hidden = hits.length <= visibleHits;
+}
+
+function renderPreview() {
+  result = redact(ui.source.value, hits.filter(hit => enabled.has(hit.category) && !excluded.has(hit.id)), ui.mode.value);
+  const fragment = document.createDocumentFragment();
+  if (scanError) fragment.append(textNode('span', 'Preview unavailable until the scan succeeds.', 'empty'));
+  else if (!ui.source.value.trim()) fragment.append(textNode('span', 'Your redacted text will appear here.', 'empty'));
+  else {
+    for (const piece of result.pieces) {
+      fragment.append(piece.redacted
+        ? textNode('span', piece.text, 'redaction' + (result.mode === 'block' ? ' block' : ''))
+        : document.createTextNode(piece.text));
+    }
+  }
+  if (scanError) result = redact('', []);
+  ui.preview.replaceChildren(fragment);
+  ui['region-count'].textContent = `${result.regions} redaction region${result.regions === 1 ? '' : 's'}`;
+  updateActions();
+}
+
+function scan(announce = false) {
+  clearTimeout(scanTimer);
+  scanning = false;
+  try {
+    hits = detect(ui.source.value, { blocklist: ui.blocklist.value.split('\n'), manual });
+    scanError = false;
+  } catch (error) {
+    scanError = true;
+    hits = [];
+    status(error.message);
+  }
+  const liveIds = new Set(hits.map(hit => hit.id));
+  for (const id of excluded) if (!liveIds.has(id)) excluded.delete(id);
+  const totals = new Map();
+  for (const hit of hits) totals.set(hit.category, (totals.get(hit.category) ?? 0) + 1);
+  for (const [category, { count }] of categoryControls) count.textContent = totals.get(category) ?? 0;
+  ui['finding-count'].textContent = `${hits.length} finding${hits.length === 1 ? '' : 's'}`;
+  renderPreview();
+  renderFindings();
+  if (announce && !scanError) status('Scan complete. Review the findings and preview before sharing.');
+}
+
+function pendingScan() {
+  scanning = true;
+  invalidate();
+  ui.preview.replaceChildren(textNode('span', 'Updating redacted preview…', 'empty'));
+  ui.findings.replaceChildren();
+  ui.more.hidden = true;
+  clearTimeout(scanTimer);
+  scanTimer = setTimeout(scan, 180);
+}
+
+function setDocument(text, { label = 'Pasted or imported text', bytes = null, terms = [], sample = null, note = '' } = {}) {
+  ui.source.value = text;
+  ui.blocklist.value = terms.join('\n');
+  ui['source-name'].textContent = label;
+  originalFile = bytes;
+  activeSample = sample;
+  manual = [];
+  excluded.clear();
+  visibleHits = 100;
+  for (const [category, { checkbox }] of categoryControls) {
+    enabled.add(category);
+    checkbox.checked = true;
+  }
+  for (const button of ui.samples.children) button.setAttribute('aria-pressed', String(button.dataset.sample === sample));
+  invalidate();
+  warning(note);
+  scan();
+}
+
+function downloadFile(content, name, type) {
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+for (const [category, title] of Object.entries(categories)) {
+  const label = textNode('label', '', 'category');
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = true;
+  const count = textNode('span', '0');
+  label.append(checkbox, textNode('span', title), count);
+  categoryControls.set(category, { checkbox, count });
+  checkbox.addEventListener('change', () => {
+    if (checkbox.checked) enabled.add(category);
+    else enabled.delete(category);
+    invalidate();
+    if (scanning) scan();
+    else {
+      renderPreview();
+      renderFindings();
+    }
+  });
+  ui.categories.append(label);
+}
+
+for (const sample of samples) {
+  const button = textNode('button', '', 'sample');
+  button.dataset.sample = sample.id;
+  button.setAttribute('aria-pressed', 'false');
+  button.append(textNode('strong', sample.label), textNode('small', sample.detail));
+  button.addEventListener('click', () => {
+    importRequest++;
+    setDocument(sample.text, { label: sample.label + ' · synthetic example', terms: sample.terms, sample: sample.id });
+    if (!scanError) status('Synthetic sample loaded and scanned.');
+  });
+  ui.samples.append(button);
+}
+
+ui.clear.addEventListener('click', () => {
+  importRequest++;
+  ui.file.value = '';
+  ui.review.open = false;
+  ui.mode.value = 'token';
+  ui.format.value = 'txt';
+  setDocument('');
+  status('Session cleared.');
+});
+
+ui.file.addEventListener('change', async () => {
+  const file = ui.file.files[0];
+  ui.file.value = '';
+  if (!file) return;
+  const request = ++importRequest;
+  status('Importing locally…');
+  try {
+    const imported = await parseFile(file);
+    if (request !== importRequest) return;
+    setDocument(imported.text, { label: file.name, bytes: imported.bytes, note: imported.warning });
+    if (!scanError) status('Document imported and scanned.');
+  } catch (error) {
+    if (request === importRequest) status(error.message);
+  }
+});
+
+ui.source.addEventListener('input', () => {
+  importRequest++;
+  if (ui.source.value.length > MAX_TEXT_LENGTH) ui.source.value = ui.source.value.slice(0, MAX_TEXT_LENGTH);
+  if (originalFile || activeSample) {
+    ui['source-name'].textContent = 'Edited text';
+    originalFile = null;
+    activeSample = null;
+    for (const button of ui.samples.children) button.setAttribute('aria-pressed', 'false');
+  }
+  manual = [];
+  excluded.clear();
+  visibleHits = 100;
+  status('');
+  pendingScan();
+});
+
+ui.blocklist.addEventListener('input', pendingScan);
+ui.scan.addEventListener('click', () => scan(true));
+ui.review.addEventListener('toggle', renderFindings);
+ui.more.addEventListener('click', () => {
+  visibleHits += 100;
+  renderFindings();
+});
+ui.manual.addEventListener('click', () => {
+  const { selectionStart: start, selectionEnd: end } = ui.source;
+  if (end <= start) {
+    status('Select a range in the source text, then choose Mark selected text.');
+    return;
+  }
+  manual.push({ start, end });
+  enabled.add('CUSTOM');
+  categoryControls.get('CUSTOM').checkbox.checked = true;
+  excluded.delete(`CUSTOM:${start}:${end}`);
+  invalidate();
+  scan();
+  if (!scanError) status('Selected text marked for redaction.');
+});
+ui.mode.addEventListener('change', () => {
+  invalidate();
+  if (!scanning) renderPreview();
+});
+ui.format.addEventListener('change', invalidate);
+
+ui.copy.addEventListener('click', async () => {
+  if (scanning || scanError || !result.text) return;
+  try {
+    await navigator.clipboard.writeText(result.text);
+    status('Redacted preview copied.');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(ui.preview);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    ui.preview.focus();
+    status('Preview selected. Use your system copy shortcut to copy it.');
+  }
+});
+
+ui.download.addEventListener('click', async () => {
+  if (scanning || scanError || exporting || !ui.source.value.trim()) return;
+  const stamp = revision;
+  const snapshot = result;
+  const format = ui.format.value;
+  const source = originalFile ? 'file' : 'text';
+  const original = originalFile ?? ui.source.value;
+  const types = { txt: 'text/plain;charset=utf-8', md: 'text/markdown;charset=utf-8', html: 'text/html;charset=utf-8', pdf: 'application/pdf' };
+  exporting = true;
+  updateActions();
+  status('Preparing document and audit…');
+  try {
+    const output = format === 'html' ? printableHTML(snapshot)
+      : format === 'md' ? markdown(snapshot)
+      : format === 'pdf' ? await renderPDF(snapshot)
+      : snapshot.text;
+    const certificate = await audit({ original, source, output, format: format.toUpperCase(), result: snapshot });
+    if (stamp !== revision) return;
+    latestCertificate = certificate;
+    downloadFile(output, `redacted-document.${format}`, types[format]);
+    status('Redacted document downloaded. The matching audit certificate is ready.');
+  } catch (error) {
+    if (stamp === revision) status(error.message);
+  } finally {
+    exporting = false;
+    updateActions();
+  }
+});
+
+ui.certificate.addEventListener('click', () => {
+  if (latestCertificate) downloadFile(latestCertificate, 'redaction-audit.txt', 'text/plain;charset=utf-8');
+});
+
+setDocument('');
+</script>
+</body>
+</html>

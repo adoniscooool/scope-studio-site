@@ -39,13 +39,34 @@ button,.button{cursor:pointer;font-weight:650;text-align:center}.primary{backgro
 .badge{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:2px 6px;font:650 11px ui-monospace,monospace}
 #issue-rows button{padding:2px 6px;font:inherit;color:var(--mint)}
 @media(max-width:530px){.masthead{height:auto;min-height:66px;flex-wrap:wrap;padding-block:10px}.header-links{gap:9px}.header-links .pro-pill{padding:4px 8px}}
+
+.view-tabs{display:flex;gap:8px;margin:0 0 12px}
+.view-tabs [aria-selected=true]{background:var(--mint);color:#15261c;border-color:var(--mint)}
+.sheet-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px}
+#sheet-canvas{display:block;width:100%;height:auto}
+@page sheet-wide{size:A4 landscape;margin:10mm}
+@page sheet-tall{size:A4 portrait;margin:10mm}
+@media print{
+  body.print-sheet,body.print-sheet main{margin:0;padding:0;width:100%;max-width:none;background:white;color-scheme:light}
+  .print-sheet > :not(main),.print-sheet main > :not(#sheet-panel),.print-sheet #sheet-panel > :not(canvas){display:none!important}
+  .print-sheet #sheet-panel{border:0;border-radius:0;overflow:visible;background:white;break-inside:avoid}
+  .print-sheet .sheet-landscape{page:sheet-wide}
+  .print-sheet .sheet-portrait{page:sheet-tall}
+  .print-sheet #sheet-canvas{width:auto;height:auto;max-width:100%;margin:0 auto;print-color-adjust:exact}
+  .print-sheet .sheet-landscape #sheet-canvas{max-height:189mm}
+  .print-sheet .sheet-portrait #sheet-canvas{max-height:276mm}
+}
 </style>
 </head>
 <body>
 <header class="masthead"><div class="brand"><span class="mark" aria-hidden="true"></span>MediaSpec <strong>QC</strong></div><nav class="header-links" aria-label="Scope Studio and Pro Kit"><a href="https://scopestudio.site/">Scope Studio</a><a class="pro-pill" href="https://www.creem.io/product/prod_25uGdlH0b4loBd6zYRV01p" target="_blank" rel="noopener">Get Offline Pro Kit ($29)</a></nav></header>
 <main>
 <div class="intro"><h1>Delivery QC</h1><p>Inspect local media, review framing and export delivery QC. Files stay on this device.</p></div>
-<div class="workspace">
+<div class="view-tabs" role="tablist" aria-label="Source view">
+<button type="button" id="preview-tab" role="tab" aria-controls="preview-panel" aria-selected="true">Preview &amp; QC</button>
+<button type="button" id="sheet-tab" role="tab" aria-controls="sheet-panel" aria-selected="false" tabindex="-1">Contact Sheet</button>
+</div>
+<div class="workspace" id="preview-panel" role="tabpanel" aria-labelledby="preview-tab">
 <section class="panel monitor" aria-labelledby="monitor-title">
 <div class="panel-head"><h2 id="monitor-title">Preview monitor</h2><span id="geometry">NO SIGNAL</span></div>
 <div id="stage" class="stage"><div id="frame" class="frame"><div id="preview" class="preview"></div><div id="guides" class="guides" aria-hidden="true"></div></div><p id="empty">Drop a media file or run a synthetic test card.</p></div>
@@ -62,12 +83,25 @@ button,.button{cursor:pointer;font-weight:650;text-align:center}.primary{backgro
 <div class="demo-controls"><label id="variant-label" for="variant">Test-card raster</label><select id="variant" aria-labelledby="variant-label"></select>
 <label class="toggle"><input id="stress" type="checkbox"> Add clipping and a silence gap</label>
 <button type="button" id="demo">Run synthetic test</button></div>
-<label id="fps-field" hidden>Independently verified source fps<input id="fps" type="number" min="0.001" max="1000" step="any" placeholder="e.g. 24"></label>
+<label id="fps-field" hidden>Independently verified source fps (optional)<input id="fps" type="number" min="0.001" max="1000" step="any" placeholder="e.g. 24"></label>
 
 <p id="status" class="subtle" role="status" aria-live="polite">Ready for local inspection.</p>
 </div>
 </section>
 </div>
+<section id="sheet-panel" class="panel" role="tabpanel" aria-labelledby="sheet-tab" hidden>
+<div class="panel-head"><h2>Director’s Contact Sheet</h2></div>
+<div class="sheet-controls">
+<label for="sheet-grid">Grid</label><select id="sheet-grid">
+<option value="3x3">3 × 3 (9 frames)</option><option value="4x4">4 × 4 (16 frames)</option><option value="5x4">5 × 4 (20 frames)</option>
+</select>
+<button type="button" id="sheet-png" disabled>Download Contact Sheet PNG (High-Res)</button>
+<button type="button" id="sheet-print" disabled>Print / Save PDF Sheet</button>
+<button type="button" id="sheet-html" disabled>Download Printable HTML</button>
+</div>
+<p id="sheet-status" class="subtle results-note" role="status"></p>
+<canvas id="sheet-canvas" role="img" aria-label="Director’s contact sheet" hidden></canvas>
+</section>
 <section class="panel results" aria-labelledby="batch-title">
 <div class="panel-head"><h2 id="batch-title">Batch Queue</h2><span id="batch-summary" role="status">0 FILES</span></div>
 <div class="table-wrap"><table><thead><tr><th scope="col">Local file</th><th scope="col">Resolution / aspect</th><th scope="col">Duration</th><th scope="col">Total bitrate</th><th scope="col">Status</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
@@ -95,7 +129,7 @@ button,.button{cursor:pointer;font-weight:650;text-align:center}.primary{backgro
 </form>
 <details class="verification"><summary>Verify a signed record</summary><label for="token">Paste the signed record from an export</label><textarea id="token" rows="3" maxlength="1000000" spellcheck="false"></textarea><button id="verify" type="button">Verify signature</button><pre id="verification-result" role="status"></pre></details>
 </section>
-<footer>MediaSpec QC 2.0.0 <span>Files are processed on this device.</span></footer>
+<footer>MediaSpec QC 3.0.0 <span>Files are processed on this device.</span></footer>
 </main>
 <script type="module">
 // core/specs.js
@@ -441,7 +475,7 @@ th,td{border:1px solid #aaa;padding:.4rem;text-align:left;overflow-wrap:anywhere
 const extensions = {
   image:/\.(avif|bmp|gif|heic|heif|jpeg|jpg|png|svg|webp)$/i,
   audio:/\.(aac|aif|aiff|flac|m4a|mp3|oga|opus|wav)$/i,
-  video:/\.(avi|m4v|mkv|mov|mp4|mpeg|mpg|ogv|webm)$/i
+  video:/\.(avi|m4v|mkv|mov|mp4|mxf|mpeg|mpg|ogv|webm)$/i
 };
 
 function waitFor(element, event, signal, ready, begin) {
@@ -560,6 +594,16 @@ function analyzePCM(channels, rate, signal) {
   });
 }
 
+async function seekVideoFrame(video, time, signal) {
+  signal.throwIfAborted();
+  if (video.currentTime === time && !video.seeking) {
+    await waitFor(video,'loadeddata',signal,() => video.readyState >= 2,() => {});
+  } else {
+    await waitFor(video,'seeked',signal,() => !video.seeking && video.readyState >= 2,
+      () => { video.currentTime = time; });
+  }
+}
+
 async function inspectBlackFrames(video, signal) {
   const duration = video.duration;
   if (!Number.isFinite(duration) || duration <= 0) throw new Error('Video duration unavailable.');
@@ -574,10 +618,7 @@ async function inspectBlackFrames(video, signal) {
     signal.throwIfAborted();
     const time = tick/10;
     if (time >= duration) break;
-    if (video.currentTime !== time) {
-      await waitFor(video,'seeked',signal,() => !video.seeking && video.readyState >= 2,
-        () => { video.currentTime = time; });
-    }
+    await seekVideoFrame(video,time,signal);
     context.drawImage(video,0,0,canvas.width,canvas.height);
     const {data} = context.getImageData(0,0,canvas.width,canvas.height);
     let dark = 0;
@@ -592,6 +633,127 @@ async function inspectBlackFrames(video, signal) {
   }
   if (start !== null) intervals.push({start,end:duration});
   return intervals;
+}
+
+// core/contact-sheet.js
+const sheetGrids = Object.freeze({'3x3':[3,3],'4x4':[4,4],'5x4':[5,4]});
+
+function sampleSheetTimes(duration, count) {
+  if (!Number.isFinite(duration) || duration <= 0 || !Number.isInteger(count) || count < 1) {
+    throw new RangeError('A finite positive duration and frame count are required.');
+  }
+  // Take the middle of each equal segment, away from EOF and the opening boundary.
+  return Array.from({length:count},(_, i) => ((i + 0.5) / count) * duration);
+}
+
+function sheetLayout(grid, aspect) {
+  if (!Object.hasOwn(sheetGrids,grid) || !Number.isFinite(aspect) || aspect <= 0) {
+    throw new RangeError('A supported grid and positive aspect ratio are required.');
+  }
+  const [columns,rows] = sheetGrids[grid];
+  const margin = 48, gap = 20, header = 190, width = 3600;
+  const top = margin + header;
+  const tileWidth = (width - 2 * margin - (columns - 1) * gap) / columns;
+  const tileHeight = Math.round(Math.max(100,Math.min(850,tileWidth / aspect)));
+  return {width,height:top + rows * tileHeight + (rows - 1) * gap + margin,
+    margin,top,tileWidth,tileHeight,
+    tiles:Array.from({length:columns*rows},(_, i) => ({
+      x:margin + (i % columns) * (tileWidth + gap),
+      y:top + Math.floor(i / columns) * (tileHeight + gap)
+    }))};
+}
+
+// Non-drop-frame notation using the rounded nominal timecode base.
+function sheetTimecode(seconds, fps) {
+  const base = Math.round(fps);
+  if (!Number.isFinite(seconds) || seconds < 0 || !Number.isFinite(fps) || base < 1 || base > 100) {
+    throw new RangeError('A nonnegative time and a nominal frame rate from 1 to 100 are required.');
+  }
+  const position = seconds * fps;
+  const frames = Math.floor(position + Number.EPSILON * position * 2);
+  const whole = Math.floor(frames / base);
+  const pad = value => String(value).padStart(2,'0');
+  return [Math.floor(whole / 3600),Math.floor(whole / 60) % 60,whole % 60].map(pad).join(':') +
+    '.' + pad(frames % base);
+}
+
+// web/contact-sheet.js
+
+async function paintSheet(canvas, source, layout, duration, fps, signal, onProgress) {
+  const isVideo = source.tagName === 'VIDEO';
+  const width = source.videoWidth || source.width;
+  const height = source.videoHeight || source.height;
+  canvas.width = layout.width;
+  canvas.height = layout.height;
+  const context = canvas.getContext('2d',{alpha:false});
+  context.fillStyle = '#111614';
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.imageSmoothingQuality = 'high';
+  const {tileWidth,tileHeight,tiles} = layout;
+  const scale = Math.min(tileWidth/width,tileHeight/height);
+  const times = sampleSheetTimes(duration,tiles.length);
+  for (const [i,{x,y}] of tiles.entries()) {
+    signal.throwIfAborted();
+    const time = times[i];
+    if (isVideo) await seekVideoFrame(source,time,signal);
+    signal.throwIfAborted();
+    context.fillStyle = '#090d0b';
+    context.fillRect(x,y,tileWidth,tileHeight);
+    context.drawImage(source,x+(tileWidth-width*scale)/2,y+(tileHeight-height*scale)/2,width*scale,height*scale);
+    const label = sheetTimecode(isVideo ? source.currentTime : time,fps);
+    context.font = '600 34px monospace';
+    const labelWidth = context.measureText(label).width + 30;
+    const pillY = y + tileHeight - 64;
+    context.fillStyle = '#090d0bee';
+    context.beginPath();
+    context.roundRect(x+12,pillY,labelWidth,52,16);
+    context.fill();
+    context.fillStyle = '#fff';
+    context.fillText(label,x+27,pillY+37);
+    onProgress(i+1,tiles.length);
+  }
+}
+
+function paintSheetHeader(canvas, layout, asset, profile, state, clock) {
+  const context = canvas.getContext('2d');
+  const {margin,top,width} = layout;
+  context.fillStyle = '#171f1a';
+  context.fillRect(0,0,width,top-20);
+  context.fillStyle = '#a8ebbd';
+  context.font = '600 32px monospace';
+  context.fillText("DIRECTOR’S CONTACT SHEET",margin,56);
+  const badgeWidth = context.measureText(state).width + 50;
+  const badgeX = width - margin - badgeWidth;
+  context.fillStyle = {PASS:'#a8ebbd',WARN:'#ffd580',FAIL:'#ff9c95',SCANNING:'#d5e3d9'}[state];
+  context.beginPath();
+  context.roundRect(badgeX,68,badgeWidth,60,15);
+  context.fill();
+  context.fillStyle = '#101613';
+  context.fillText(state,badgeX+25,109);
+  context.fillStyle = '#fff';
+  context.font = '600 61px system-ui, sans-serif';
+  context.fillText(asset.name,margin,122,badgeX-margin-32);
+  const rate = bitrateMbps(asset.bytes,asset.duration);
+  context.fillStyle = '#d5e3d9';
+  context.font = '36px system-ui, sans-serif';
+  context.fillText([
+    `${asset.width} × ${asset.height}`, aspectLabel(asset.width,asset.height),
+    `${asset.duration.toFixed(3)} s`,
+    rate === null ? 'Bitrate unavailable' : `Est. ${rate.toFixed(2)} Mb/s total`,
+    profile,clock
+  ].join('   ·   '),margin,185,width-2*margin);
+}
+
+function printableSheet(canvas) {
+  const landscape = canvas.width >= canvas.height;
+  const pageHeight = landscape ? 189 : 276;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>MediaSpec QC Director’s Contact Sheet</title>
+<style>
+@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:10mm}
+body{margin:0}img{display:block;width:100%;height:auto}
+@media print{img{width:auto;height:auto;max-width:100%;max-height:${pageHeight}mm;margin:auto;break-inside:avoid}}
+</style></head><body><img alt="Director’s contact sheet" src="${canvas.toDataURL('image/png')}"></body></html>`;
 }
 
 // web/demo.js
@@ -651,6 +813,7 @@ function createDemo(preset, variant, stress) {
 
 // web/app.js
 
+
 const $ = id => document.getElementById(id);
 const make = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 const preset = () => presets.find(item => item.id === $('preset').value);
@@ -666,6 +829,9 @@ const overlays = [
 let media, cleanup, sourceController, playback, activeEntry, currentRows = [], cardRatio = 16/9;
 let queue = [], batchController = new AbortController(), processing = false;
 let metadataTail = Promise.resolve();
+let demoCard, sheetJob;
+const sheetCanvas = $('sheet-canvas');
+const sheetActions = ['sheet-png','sheet-print','sheet-html'];
 const guideInputs = overlays.map(([name]) => {
   const label = make('label','');
   label.className = 'toggle';
@@ -712,7 +878,7 @@ function showPreview(elements,ratio) {
 
 function render() {
   const profile = preset();
-  $('fps-field').hidden = !profile.fps || !media || media.synthetic;
+  $('fps-field').hidden = media?.kind !== 'video' || media.synthetic;
   const fps = Number($('fps').value);
   const analyzed = profile.fps && media && !media.synthetic && Number.isFinite(fps) && fps > 0
     ? {...media,fps,fpsSource:'reviewer supplied'} : media;
@@ -738,6 +904,7 @@ function render() {
     media.kind !== 'image' && bitrateMbps(media.bytes,media.duration) ? `${bitrateMbps(media.bytes,media.duration).toFixed(2)} Mb/s total` : ''
   ].filter(Boolean).join(' · ') : 'NO SIGNAL';
   renderDiagnostics();
+  updateSheet();
   for (const button of document.querySelectorAll('.exports button')) button.disabled = !media;
 }
 
@@ -835,7 +1002,7 @@ function resetSource() {
   sourceController?.abort();
   cleanup?.();
   cleanup = null;
-  activeEntry = media = null;
+  activeEntry = media = demoCard = null;
   setPlayback(null,false);
   $('fps').value = '';
   $('export-status').textContent = 'The signature seals the report record. The reviewer name is self-attested.';
@@ -983,6 +1150,7 @@ function runDemo() {
   renderQueue();
   const demo = createDemo(preset(),Number($('variant').value),$('stress').checked);
   media = demo.media;
+  demoCard = demo.canvas;
   const asset = media;
   const url = URL.createObjectURL(new Blob([demo.wav],{type:'audio/wav'}));
   const element = document.createElement('audio');
@@ -1002,17 +1170,142 @@ function runDemo() {
   }).catch(error => { if (!signal.aborted) status(error.message); });
 }
 
-function download(content,format,basename) {
-  const type = {html:'text/html',md:'text/markdown',csv:'text/csv'}[format];
-  const url = URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}));
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${basename}.${format}`;
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url),30000);
 }
+
+function download(content,format,basename) {
+  const type = {html:'text/html',md:'text/markdown',csv:'text/csv'}[format];
+  downloadBlob(new Blob([content],{type:type+';charset=utf-8'}),`${basename}.${format}`);
+}
+
+function switchView(showSheet) {
+  $('preview-panel').hidden = showSheet;
+  $('sheet-panel').hidden = !showSheet;
+  for (const [id,selected] of [['preview-tab',!showSheet],['sheet-tab',showSheet]]) {
+    $(id).setAttribute('aria-selected',String(selected));
+    $(id).tabIndex = selected ? 0 : -1;
+  }
+  if (showSheet) {
+    if (sheetJob?.failed) sheetJob = null;
+    updateSheet();
+  }
+  else fitFrame();
+}
+
+function showSheetCanvas(ready) {
+  sheetCanvas.hidden = !ready;
+  for (const id of sheetActions) $(id).disabled = !ready;
+}
+
+function updateSheet() {
+  const grid = $('sheet-grid').value;
+  const sourceFps = media?.fps;
+  const fps = sourceFps >= 0.5 && sourceFps < 100.5 ? sourceFps : 30;
+  const clock = sourceFps === fps ? `${fps} fps NDF` : '30 fps reference clock';
+  if (sheetJob && (sheetJob.asset !== media || sheetJob.grid !== grid || sheetJob.clock !== clock)) {
+    sheetJob.controller.abort();
+    sheetJob = null;
+    showSheetCanvas(false);
+    sheetCanvas.width = sheetCanvas.height = 1;
+  }
+  if ($('sheet-panel').hidden) return;
+  if (!(demoCard || media?.kind === 'video') || !(media.duration > 0)) {
+    showSheetCanvas(false);
+    $('sheet-status').textContent = 'Choose a browser-decodable local video in Preview & QC or run the synthetic test.';
+    return;
+  }
+  if (sheetJob) {
+    if (sheetJob.ready) updateSheetHeader(sheetJob);
+    return;
+  }
+  const asset = media;
+  const width = demoCard?.width || asset.width;
+  const height = demoCard?.height || asset.height;
+  if (!width || !height) {
+    $('sheet-status').textContent = 'This video has no decodable picture.';
+    return;
+  }
+  const job = {asset,grid,clock,layout:sheetLayout(grid,width/height),controller:new AbortController(),
+    width,height,file:activeEntry?.file,card:demoCard};
+  sheetJob = job;
+  void generateSheet(job,fps);
+}
+
+function updateSheetHeader(job) {
+  const checks = activeEntry ? entryChecks(activeEntry) : currentRows;
+  const state = activeEntry && !activeEntry.done ? 'SCANNING' : batchVerdict(checks);
+  paintSheetHeader(sheetCanvas,job.layout,{...job.asset,width:job.width,height:job.height},preset().name,state,job.clock);
+}
+
+async function generateSheet(job,fps) {
+  const {signal} = job.controller;
+  let result;
+  $('sheet-status').textContent = 'Opening frames locally…';
+  try {
+    if (!job.card) result = await inspectFile(job.file,signal);
+    signal.throwIfAborted();
+    await paintSheet(sheetCanvas,job.card || result.element,job.layout,job.asset.duration,fps,signal,(done,total) => {
+      $('sheet-status').textContent = `Captured ${done} of ${total} frames locally…`;
+    });
+    signal.throwIfAborted();
+    updateSheetHeader(job);
+    job.ready = true;
+    showSheetCanvas(true);
+    $('sheet-status').textContent = `${job.layout.width} × ${job.layout.height} px · ${job.clock} · Source-relative seek positions`;
+  } catch (error) {
+    if (!signal.aborted) {
+      job.failed = true;
+      $('sheet-status').textContent = error.message;
+    }
+  } finally {
+    result?.dispose();
+  }
+}
+
+$('sheet-panel').hidden = true;
+$('sheet-grid').value = '3x3';
+$('preview-tab').addEventListener('click',() => switchView(false));
+$('sheet-tab').addEventListener('click',() => switchView(true));
+for (const id of ['preview-tab','sheet-tab']) {
+  $(id).addEventListener('keydown',event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const showSheet = event.key === 'End' || (event.key !== 'Home' && id === 'preview-tab');
+    switchView(showSheet);
+    $(showSheet ? 'sheet-tab' : 'preview-tab').focus();
+  });
+}
+$('sheet-grid').addEventListener('change',updateSheet);
+const sheetBasename = job => job.asset.name.replace(/\.[^.]+$/u,'') + '-contact-sheet';
+$('sheet-png').addEventListener('click',() => {
+  const job = sheetJob;
+  if (!job?.ready) return;
+  sheetCanvas.toBlob(blob => {
+    if (blob) downloadBlob(blob,sheetBasename(job)+'.png');
+    else if (job === sheetJob) $('sheet-status').textContent = 'The browser could not encode this PNG.';
+  },'image/png');
+});
+$('sheet-html').addEventListener('click',() => {
+  if (sheetJob?.ready) download(printableSheet(sheetCanvas),'html',sheetBasename(sheetJob));
+});
+$('sheet-print').addEventListener('click',() => {
+  if (!sheetJob?.ready) return;
+  document.body.classList.add('print-sheet');
+  $('sheet-panel').classList.add(sheetCanvas.width >= sheetCanvas.height ? 'sheet-landscape' : 'sheet-portrait');
+  window.addEventListener('afterprint',() => {
+    document.body.classList.remove('print-sheet');
+    $('sheet-panel').classList.remove('sheet-landscape','sheet-portrait');
+  },{once:true});
+  window.print();
+});
 
 $('batch-export').addEventListener('click',() => {
   if (!queue.length || queue.some(entry => !entry.done)) return;
@@ -1083,7 +1376,7 @@ $('signoff').addEventListener('submit',async event => {
     $('export-status').textContent = 'Approval requires a real asset with no failed checks. Select another disposition to export this result.';
     return;
   }
-  const report = {version:'2.0.0',project,reviewer,disposition,asset:media.name,
+  const report = {version:'3.0.0',project,reviewer,disposition,asset:media.name,
     preset:preset().name,scope:preset().note,date:new Date().toISOString(),
     source:media.synthetic ? 'Synthetic test · simulated delivery metadata' : 'Local browser inspection',
     notes:$('notes').value.trim(),rows:[...currentRows]};
