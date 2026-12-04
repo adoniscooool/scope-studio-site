@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Scope Creep Cost Estimator | Scope Studio</title>
+  <meta name="description" content="Estimate the cost of unplanned revision rounds and see how unpaid work changes your effective hourly rate.">
+  <link rel="canonical" href="https://scopestudio.site/tools/scope-creep-cost-estimator/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Scope Creep Cost Estimator", "description": "Estimate the cost of unplanned revision rounds and see how unpaid work changes your effective hourly rate.", "url": "https://scopestudio.site/tools/scope-creep-cost-estimator/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <style>
+    :root { color-scheme: light; --paper: #F7F3EC; --ink: #1E1B18; --accent: #9A3412; --muted: #5C534C; --line: #DFD6C7; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    .wrap { max-width: 66rem; margin: auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem; }
+    header, footer { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 1rem 0; border-block-end: 1px solid var(--line); }
+    footer { margin-top: 2.5rem; border-block-start: 1px solid var(--line); border-block-end: 0; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .15em; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .brand { color: var(--ink); text-decoration: none; font-weight: 750; }
+    .mark { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; background: var(--accent); border-radius: .35rem; color: white; margin-right: .4rem; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.08; text-wrap: balance; }
+    h1 { margin: .2rem 0 .65rem; font-size: clamp(2rem, 5.8vw, 3.75rem); letter-spacing: -.04em; }
+    h2 { margin: 0 0 .65rem; font-size: 1.65rem; }
+    p { margin: .55rem 0; }
+    .intro { margin: 1.65rem 0 1.15rem; }
+    .eyebrow { margin: 0; color: var(--accent); font-weight: 750; letter-spacing: .09em; text-transform: uppercase; font-size: .75rem; }
+    .lead, .hint, footer { color: var(--muted); }
+    .lead { max-width: 66ch; }
+    .card { background: #fffdf9; border: 1px solid var(--line); border-radius: .8rem; padding: clamp(.9rem, 3vw, 1.4rem); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem 1rem; }
+    .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+    .wide { grid-column: 1 / -1; }
+    label { display: block; min-width: 0; font-size: .88rem; font-weight: 650; }
+    input, select, textarea { width: 100%; min-width: 0; display: block; margin-top: .25rem; padding: .5rem .6rem; border: 1px solid #85776b; border-radius: .35rem; background: white; color: var(--ink); font: 1rem system-ui, sans-serif; }
+    input[type=checkbox] { width: auto; display: inline; margin: 0 .4rem 0 0; }
+    textarea { resize: vertical; }
+    .result { margin: .9rem 0 0; padding: .65rem .85rem; border-left: 3px solid var(--accent); background: var(--paper); }
+    .result strong { display: block; font-size: 1.15rem; }
+    .result span { display: block; }
+    .hint { font-size: .88rem; }
+    .below { max-width: 72ch; margin-top: 1.65rem; }
+    .cta { margin-top: 1.65rem; background: #f4e6db; }
+    .actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1rem; margin-top: 1rem; }
+    .button { display: inline-block; border: 1px solid var(--accent); border-radius: .4rem; padding: .45rem .8rem; background: var(--accent); color: white; text-decoration: none; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover, .button:hover { background: #76270d; }
+    .group { margin-top: 1.45rem; }
+    .group h3 { margin: 0; font-size: 1.05rem; }
+    .group .card p { color: var(--muted); font-size: .9rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; background: var(--paper); padding: .75rem; }
+    pre:empty { display: none; }
+    fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+    legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">S</span> Scope Studio</a>
+      <nav aria-label="Main navigation"><a href="/tools/">Free Tools</a></nav>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">Project scope</p>
+        <h1>Scope Creep Cost Estimator</h1>
+        <p class="lead">Estimate the cost of unplanned revision rounds and see how unpaid work changes your effective hourly rate.</p>
+      </div>
+      <section class="card" aria-label="Scope Creep Cost Estimator">
+        <div>
+          <form id="tool" class="grid fields">
+            <label>Original project fee<input name="fee" type="number" min="0" step="any" value="3000" required></label>
+            <label>Planned hours<input name="planned" type="number" min="0.01" step="any" value="24" required></label>
+            <label>Extra revision rounds<input name="rounds" type="number" min="0" step="1" value="3" required></label>
+            <label>Hours per round<input name="hours" type="number" min="0" step="any" value="2.5" required></label>
+            <label>Value per extra hour<input name="rate" type="number" min="0" step="any" value="125" required></label>
+          </form>
+          <div id="result" class="result" role="status" aria-atomic="true"></div>
+
+        </div>
+
+        <noscript><p>Enable JavaScript to use this tool.</p></noscript>
+      </section>
+      <p class="hint">Runs locally in your browser. Your inputs stay on this page.</p>
+      <section class="below">
+        <h2>How to use the result</h2>
+        <p>Extra hours equal revision rounds multiplied by hours per round. The effective rate divides the original fee by planned plus extra hours, assuming none of the extra time is billed. Enter your own hourly value for the extra work.</p>
+      </section>
+      <aside class="card cta" aria-labelledby="kit">
+        <h2 id="kit">Scope Ledger Pro Kit</h2>
+        <p>Compare briefs, capture exact source quotes and draft a client-ready change order.</p>
+        <div class="actions">
+          <a class="button" href="https://www.creem.io/product/prod_119njMLOH1YhNwyM4lA46L">Get the Pro Kit &middot; $24 USD one-time</a>
+          <a href="/scope-ledger/">Try the free Scope Ledger demo</a>
+        </div>
+      </aside>
+      <p class="below">Related tool <a href="/tools/change-order-calculator/">Change Order Calculator</a></p>
+    </main>
+    <footer><span>Scope Studio</span><a href="/privacy.html">Privacy</a></footer>
+  </div>
+  <script>
+    const form = document.getElementById('tool');
+    const result = document.getElementById('result');
+    const value = key => form.elements[key].value;
+    const n = key => Number(value(key));
+    const qty = (amount, digits = 2) => amount.toLocaleString('en-US', { maximumFractionDigits: digits });
+    const money = (amount, digits = 2) => amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2, maximumFractionDigits: digits
+    });
+    function show(headline, ...details) {
+      const heading = document.createElement('strong');
+      heading.textContent = headline;
+      result.replaceChildren(heading);
+      for (const detail of details) {
+        const line = document.createElement('span');
+        line.textContent = detail;
+        result.append(line);
+      }
+    }
+
+    function update() {
+      if (!form.matches(':valid')) {
+        return show('Check your inputs.', 'Enter values within the permitted range.');
+      }
+      const extra = n('rounds') * n('hours');
+      const planned = n('planned');
+      const fee = n('fee');
+      show(`Unplanned work: ${money(extra * n('rate'))}`,
+        `${qty(extra)} extra hours · Effective hourly rate ${money(fee / planned)} → ${money(fee / (planned + extra))}`);
+    }
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

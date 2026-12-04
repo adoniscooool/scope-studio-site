@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Prompt Variable Matrix Preview | Scope Studio</title>
+  <meta name="description" content="Expand a prompt template into test variants by combining candidate values for each placeholder.">
+  <link rel="canonical" href="https://scopestudio.site/tools/prompt-variable-matrix-preview/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Prompt Variable Matrix Preview", "description": "Expand a prompt template into test variants by combining candidate values for each placeholder.", "url": "https://scopestudio.site/tools/prompt-variable-matrix-preview/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <style>
+    :root { color-scheme: light; --paper: #F7F3EC; --ink: #1E1B18; --accent: #9A3412; --muted: #5C534C; --line: #DFD6C7; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    .wrap { max-width: 66rem; margin: auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem; }
+    header, footer { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 1rem 0; border-block-end: 1px solid var(--line); }
+    footer { margin-top: 2.5rem; border-block-start: 1px solid var(--line); border-block-end: 0; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .15em; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .brand { color: var(--ink); text-decoration: none; font-weight: 750; }
+    .mark { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; background: var(--accent); border-radius: .35rem; color: white; margin-right: .4rem; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.08; text-wrap: balance; }
+    h1 { margin: .2rem 0 .65rem; font-size: clamp(2rem, 5.8vw, 3.75rem); letter-spacing: -.04em; }
+    h2 { margin: 0 0 .65rem; font-size: 1.65rem; }
+    p { margin: .55rem 0; }
+    .intro { margin: 1.65rem 0 1.15rem; }
+    .eyebrow { margin: 0; color: var(--accent); font-weight: 750; letter-spacing: .09em; text-transform: uppercase; font-size: .75rem; }
+    .lead, .hint, footer { color: var(--muted); }
+    .lead { max-width: 66ch; }
+    .card { background: #fffdf9; border: 1px solid var(--line); border-radius: .8rem; padding: clamp(.9rem, 3vw, 1.4rem); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem 1rem; }
+    .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+    .wide { grid-column: 1 / -1; }
+    label { display: block; min-width: 0; font-size: .88rem; font-weight: 650; }
+    input, select, textarea { width: 100%; min-width: 0; display: block; margin-top: .25rem; padding: .5rem .6rem; border: 1px solid #85776b; border-radius: .35rem; background: white; color: var(--ink); font: 1rem system-ui, sans-serif; }
+    input[type=checkbox] { width: auto; display: inline; margin: 0 .4rem 0 0; }
+    textarea { resize: vertical; }
+    .result { margin: .9rem 0 0; padding: .65rem .85rem; border-left: 3px solid var(--accent); background: var(--paper); }
+    .result strong { display: block; font-size: 1.15rem; }
+    .result span { display: block; }
+    .hint { font-size: .88rem; }
+    .below { max-width: 72ch; margin-top: 1.65rem; }
+    .cta { margin-top: 1.65rem; background: #f4e6db; }
+    .actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1rem; margin-top: 1rem; }
+    .button { display: inline-block; border: 1px solid var(--accent); border-radius: .4rem; padding: .45rem .8rem; background: var(--accent); color: white; text-decoration: none; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover, .button:hover { background: #76270d; }
+    .group { margin-top: 1.45rem; }
+    .group h3 { margin: 0; font-size: 1.05rem; }
+    .group .card p { color: var(--muted); font-size: .9rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; background: var(--paper); padding: .75rem; }
+    pre:empty { display: none; }
+    fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+    legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">S</span> Scope Studio</a>
+      <nav aria-label="Main navigation"><a href="/tools/">Free Tools</a></nav>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">Prompt workflows</p>
+        <h1>Prompt Variable Matrix Preview</h1>
+        <p class="lead">Expand a prompt template into test variants by combining candidate values for each placeholder.</p>
+      </div>
+      <section class="card" aria-label="Prompt Variable Matrix Preview">
+        <div>
+          <form id="tool" class="grid fields">
+            <label class="wide">Prompt template<textarea name="template" rows="3" maxlength="12000" spellcheck="false">Write a {{tone}} product brief for {{audience}}.</textarea></label>
+            <label class="wide">Variable values<textarea name="variables" rows="3" maxlength="12000" spellcheck="false">tone = direct | friendly
+audience = designers | producers</textarea></label>
+            <label>Max variants to preview<input name="limit" type="number" min="1" step="1" max="100" value="20" required></label>
+          </form>
+          <div id="result" class="result" role="status" aria-atomic="true"></div>
+          <pre id="preview" aria-label="Expanded prompt variants" tabindex="0"></pre>
+        </div>
+
+        <noscript><p>Enable JavaScript to use this tool.</p></noscript>
+      </section>
+      <p class="hint">Runs locally in your browser. Your inputs stay on this page.</p>
+      <section class="below">
+        <h2>How to use the result</h2>
+        <p>Use double braces such as {{tone}} in the template. Define values on separate lines as name = one | two. Repeated placeholders reuse the same value in each variant. The tool counts all combinations and previews up to the selected limit.</p>
+      </section>
+      <aside class="card cta" aria-labelledby="kit">
+        <h2 id="kit">PromptVault Local Pro Kit</h2>
+        <p>Organize prompts and work with reusable templates in a local workspace.</p>
+        <div class="actions">
+          <a class="button" href="https://www.creem.io/product/prod_6n0GUuIgEFUxQRLHR3tFxX">Get the Pro Kit &middot; $19 USD one-time</a>
+          <a href="/prompt-vault/">Try the free PromptVault Local demo</a>
+        </div>
+      </aside>
+      <p class="below">Related tool <a href="/tools/llm-prompt-token-cost-estimator/">LLM Prompt Token Cost Estimator</a></p>
+    </main>
+    <footer><span>Scope Studio</span><a href="/privacy.html">Privacy</a></footer>
+  </div>
+  <script>
+    const form = document.getElementById('tool');
+    const result = document.getElementById('result');
+    const value = key => form.elements[key].value;
+    const n = key => Number(value(key));
+    const qty = (amount, digits = 2) => amount.toLocaleString('en-US', { maximumFractionDigits: digits });
+    const money = (amount, digits = 2) => amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2, maximumFractionDigits: digits
+    });
+    function show(headline, ...details) {
+      const heading = document.createElement('strong');
+      heading.textContent = headline;
+      result.replaceChildren(heading);
+      for (const detail of details) {
+        const line = document.createElement('span');
+        line.textContent = detail;
+        result.append(line);
+      }
+    }
+    const preview = document.getElementById('preview');
+
+    function update() {
+      if (!form.matches(':valid')) {
+        preview.textContent = '';
+        return show('Check your inputs.', 'Enter values within the permitted range.');
+      }
+      const token = /\{\{\s*([A-Za-z_][\w-]*)\s*\}\}/g;
+      const template = value('template');
+      const keys = [...new Set(Array.from(template.matchAll(token), match => match[1]))];
+      const variables = new Map();
+      preview.textContent = '';
+      if (!keys.length) return show('Add a placeholder such as {{tone}} to the template.');
+      for (const [index, line] of value('variables').split(/\r?\n/).entries()) {
+        if (!line.trim()) continue;
+        const match = line.match(/^\s*([A-Za-z_][\w-]*)\s*=\s*(.*)$/);
+        if (!match) return show(`Check line ${index + 1}.`, 'Use name = value | another value.');
+        const [, key, raw] = match;
+        if (variables.has(key)) return show(`Variable "${key}" is defined more than once.`);
+        const choices = [...new Set(raw.split('|').map(choice => choice.trim()).filter(Boolean))];
+        if (!choices.length) return show(`Add at least one value for "${key}".`);
+        variables.set(key, choices);
+      }
+      const missing = keys.filter(key => !variables.has(key));
+      if (missing.length) return show('Add values for these variables:', missing.join(', '));
+      const dimensions = keys.map(key => variables.get(key));
+      const total = dimensions.reduce((count, choices) => count * BigInt(choices.length), 1n);
+      const limit = n('limit');
+      const shown = total > BigInt(limit) ? limit : Number(total);
+      const variants = [];
+      for (let index = 0; index < shown; index++) {
+        let offset = index;
+        const selected = new Map();
+        for (let axis = keys.length - 1; axis >= 0; axis--) {
+          const choices = dimensions[axis];
+          selected.set(keys[axis], choices[offset % choices.length]);
+          offset = Math.floor(offset / choices.length);
+        }
+        const expanded = template.replace(token, (_, key) => selected.get(key));
+        if (expanded.length > 24000) return show('A variant exceeded 24,000 characters.', 'Shorten the template or variable values.');
+        variants.push(`${index + 1}. ${expanded}`);
+      }
+      show(`${total.toLocaleString('en-US')} possible variants`, `Showing ${shown} · ${keys.length} template variables`);
+      preview.textContent = variants.join('\n\n');
+    }
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
