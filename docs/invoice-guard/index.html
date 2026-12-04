@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>InvoiceGuard Studio</title>
+<style>
+:root{color-scheme:light;--paper:#f6f3ea;--ink:#202d28;--green:#20493b;--muted:#59665e;--rule:#d5dbd1;--accent:#a94a2c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}.wrap{width:min(1450px,calc(100% - 48px));margin:auto}
+.masthead{background:var(--green);color:#fff8e6;border-bottom:4px solid #c16b47}.masthead .wrap{display:flex;justify-content:space-between;padding:19px 0;gap:10px}.brand,.edition{font-size:12px;letter-spacing:.15em;font-weight:750}.brand span{font-weight:400}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;padding:38px 0 30px}.hero label{min-width:min(100%,275px)}h1,h2{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(40px,6vw,72px);line-height:1;margin:0 0 10px;letter-spacing:-.055em}h2{font-size:28px;line-height:1.15;margin:0 0 17px}.hero p{margin:0;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);gap:18px;align-items:start}.panel{padding:22px;background:#fffdf7;border:1px solid var(--rule);margin-bottom:18px}.fields,.line-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}.finance{margin-top:17px}label{display:block;font-size:13px;font-weight:650}input,textarea,select{display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #aebbb2;border-radius:2px;padding:8px;color:inherit;font:inherit;font-weight:400}textarea{resize:vertical}input[type=checkbox]{width:auto;display:inline-block;margin-right:7px;vertical-align:middle}
+button,.button{display:inline-block;background:#fffdf7;color:var(--green);border:1px solid #8ba095;border-radius:2px;padding:7px 10px;font:650 13px system-ui;cursor:pointer}button:hover,.button:hover{background:#e8eee6}button:disabled{opacity:.5;cursor:default}#print{background:var(--green);color:white}.actions{display:flex;flex-wrap:wrap;gap:6px}.button{position:relative}.button input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}.button:focus-within,:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.line{border:1px solid var(--rule);margin:0 0 10px;padding:12px}.line legend{padding:0 5px;color:var(--muted)}.line button,#copy{margin-top:9px}.hint{color:var(--muted);font-size:13px}.audit-head{display:flex;justify-content:space-between;gap:10px}.audit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.audit li{font-size:13px;border-top:1px solid var(--rule);padding-top:6px}.audit .fail{color:#903a24}.audit .pass{color:var(--green)}#preview:empty,#status:empty{display:none}#preview{border:1px solid var(--rule)}footer{padding:10px 0 26px;color:var(--muted)}
+@media(max-width:920px){.workspace{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}}
+@media(max-width:480px){.wrap{width:calc(100% - 22px)}.panel{padding:14px}.edition{display:none}.fields,.audit ul{grid-template-columns:1fr}}
+@media print{body{background:#fff}.masthead,.hero,#editor,.audit,footer,.preview>h2,.actions,.preview>.hint,#status{display:none!important}.wrap,.workspace,aside,.preview,#preview{display:block;width:auto;margin:0;padding:0;border:0;background:#fff}}
+
+.invoice{background:#fff;color:#1b2523;padding:clamp(16px,4vw,42px);font:14px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+.invoice header,.invoice .parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;white-space:pre-line}
+.invoice h2{font:38px Georgia,serif;margin:0}.invoice table{width:100%;border-collapse:collapse;table-layout:fixed}
+.invoice caption{text-align:left;font-weight:700}.invoice th,.invoice td{padding:8px 4px;text-align:left;border-bottom:1px solid #d4d9d6;vertical-align:top}
+.invoice th:nth-child(2){width:29%}.invoice th:nth-child(3){width:9%}.invoice dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;margin:22px 0 22px auto;max-width:370px}
+.invoice dd{text-align:right;margin:0}.invoice .payment{white-space:pre-line;border-top:1px solid #d4d9d6;padding-top:14px}
+@media print{.invoice{padding:0}.invoice tr,.invoice dl{break-inside:avoid} @page{margin:15mm}}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap"><div class="brand">INVOICEGUARD <span>STUDIO</span></div><div class="edition">OFFLINE WORKBENCH / 1.0</div></div></header>
+<main class="wrap">
+  <div class="hero"><div><h1>Invoice workbench</h1><p>Prepare invoices, catch payment blockers and follow up on outstanding balances.</p></div>
+  <label>Load a starting point<select id="fixture"><option value="">Choose an example or start blank</option><option value="blank">Blank invoice</option></select></label></div>
+  <div class="workspace">
+    <form id="editor" novalidate autocomplete="off">
+      <section class="panel"><h2>Invoice details</h2><div class="fields" id="identity"></div></section>
+      <section class="panel"><h2>Milestones &amp; amounts</h2><div id="lines"></div><button type="button" id="add">+ Add milestone</button><div class="fields finance" id="finance"></div></section>
+      <section class="panel"><h2>Payment instructions</h2><div class="fields" id="payment"></div></section>
+      <section class="panel"><h2>Follow-up</h2><div class="fields" id="followup"></div><p class="hint">Enter an agreed monthly rate. Fees use simple daily proration over a 30-day month on the current unpaid balance.</p><p id="aging"></p><label>Draft subject<input id="subject" readonly></label><label>Draft message<textarea id="draft" rows="9" readonly></textarea></label><button type="button" id="copy">Copy email draft</button></section>
+    </form>
+    <aside>
+      <section class="panel audit"><div class="audit-head"><h2>Pre-flight</h2><strong id="score"></strong></div><ul id="checks"></ul></section>
+      <section class="panel preview"><h2>Invoice preview</h2><div class="actions"><button id="print">Print / Save PDF</button><button id="html">HTML</button><button id="csv">CSV</button><button id="save">Save work</button><label class="button">Open saved work<input id="open" type="file" accept=".json,application/json"></label></div><p class="hint">Save a local JSON file to resume later. HTML and CSV are exports.</p><p id="status" role="status"></p><div id="preview"></div></section>
+    </aside>
+  </div>
+</main>
+<footer class="wrap">InvoiceGuard Studio · Your invoice data stays on this device.</footer>
+<script type="module">
+const currencies = ['USD', 'EUR', 'GBP', 'CNY', 'AED'];
+const day = 86400000;
+
+function scaled(value, label) {
+  const match = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(String(value).trim());
+  if (!match) throw new Error(label + ' must be a nonnegative decimal with up to two decimal places.');
+  return BigInt(match[1]) * 100n + BigInt((match[2] || '').padEnd(2, '0'));
+}
+
+function rate(value, label) {
+  const result = scaled(value, label);
+  if (result > 10000n) throw new Error(label + ' must be between 0 and 100%.');
+  return result;
+}
+
+const round = (numerator, denominator) => (numerator + denominator / 2n) / denominator;
+const percent = (base, basisPoints) => round(base * basisPoints, 10000n);
+const positive = amount => amount > 0n ? amount : 0n;
+const present = value => Boolean(String(value ?? '').trim());
+
+function decimal(cents) {
+  if (cents < 0n) return '-' + decimal(-cents);
+  return (cents / 100n) + '.' + String(cents % 100n).padStart(2, '0');
+}
+
+const money = (cents, currency) => currency + ' ' + decimal(cents);
+
+function calculate(invoice) {
+  if (!currencies.includes(invoice.currency)) throw new Error('Select a supported currency.');
+  if (!['full', 'deposit', 'balance'].includes(invoice.phase)) throw new Error('Select an invoice phase.');
+  const lines = invoice.lines.map(line => ({
+    ...line,
+    amount: round(scaled(line.quantity, 'Quantity') * scaled(line.unitPrice, 'Unit price'), 100n)
+  }));
+  const subtotal = lines.reduce((sum, line) => sum + line.amount, 0n);
+  const tax = percent(subtotal, rate(invoice.taxRate, 'Tax rate'));
+  const depositRate = rate(invoice.depositRate, 'Deposit rate');
+  const depositSubtotal = percent(subtotal, depositRate);
+  const depositTax = percent(tax, depositRate);
+  const billSubtotal = {full: subtotal, deposit: depositSubtotal, balance: subtotal - depositSubtotal}[invoice.phase];
+  const billTax = {full: tax, deposit: depositTax, balance: tax - depositTax}[invoice.phase];
+  const total = billSubtotal + billTax;
+  const paid = scaled(invoice.paid, 'Payments received');
+  return {
+    lines, subtotal, tax, projectTotal: subtotal + tax, deposit: depositSubtotal + depositTax,
+    billSubtotal, billTax, total, paid, outstanding: positive(total - paid), credit: positive(paid - total)
+  };
+}
+
+function utcDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return null;
+  const timestamp = Date.parse(value + 'T00:00:00Z');
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value ? timestamp : null;
+}
+
+function addDays(value, days) {
+  const timestamp = utcDate(value);
+  if (timestamp === null || !Number.isInteger(days)) throw new Error('Enter a valid date and whole day count.');
+  return new Date(timestamp + days * day).toISOString().slice(0, 10);
+}
+
+function validTerms(invoice) {
+  const issued = utcDate(invoice.issued);
+  const due = utcDate(invoice.due);
+  if (issued === null || due === null || due < issued) return false;
+  const terms = String(invoice.terms ?? '').trim();
+  if (/^fixed date$/i.test(terms)) return true;
+  if (/^due on receipt$/i.test(terms)) return due === issued;
+  const net = /^net\s+(\d{1,3})$/i.exec(terms);
+  return Boolean(net && due - issued === Number(net[1]) * day);
+}
+
+function matchesDeclared(invoice) {
+  try {
+    const result = calculate(invoice);
+    return [['declaredSubtotal', result.billSubtotal], ['declaredTax', result.billTax], ['declaredTotal', result.total]]
+      .every(([field, expected]) => !present(invoice[field]) || scaled(invoice[field], field) === expected);
+  } catch {
+    return false;
+  }
+}
+
+function audit(invoice) {
+  const checks = [
+    ['invoice-reference', 'Invoice number and issue date', () => present(invoice.number) && utcDate(invoice.issued) !== null],
+    ['supplier', 'Supplier legal name and billing address', () => present(invoice.supplier) && present(invoice.supplierAddress)],
+    ['client', 'Client legal name and billing address', () => present(invoice.client) && present(invoice.clientAddress)],
+    ['ap-contact', 'Accounts payable email', () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(invoice.apEmail ?? '').trim())],
+    ['purchase-order', 'PO number or explicit client waiver', () => present(invoice.po) || invoice.poWaived === true],
+    ['payment-terms', 'Unambiguous terms and matching due date', () => validTerms(invoice)],
+    ['payment-rail', 'Invoice currency, payment rail and recipient details', () => currencies.includes(invoice.currency) && ['wire', 'local', 'other'].includes(invoice.rail) && present(invoice.paymentDetails)],
+    ['international-routing', 'SWIFT/BIC and IBAN or account identifier for wires', () => invoice.rail !== 'wire' ||
+      (/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/i.test(String(invoice.swift ?? '').trim()) &&
+      (/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/i.test(String(invoice.iban ?? '').replace(/\s/g, '')) || present(invoice.account)))],
+    ['line-items', 'Itemized deliverables or milestones with positive quantities', () => invoice.lines.length > 0 &&
+      invoice.lines.every(line => present(line.description) && present(line.milestone) && Number(line.quantity) > 0)],
+    ['tax-note', 'Tax/VAT identifier or an explicit tax treatment note', () => present(invoice.taxNote)],
+    ['totals', 'Accurate subtotal, tax and total', () => matchesDeclared(invoice)],
+    ['late-fee', 'Documented late-fee policy', () => present(invoice.lateClause)]
+  ];
+  return checks.map(([id, label, test]) => ({id, label, pass: test()}));
+}
+
+function aging(invoice, asOf) {
+  const due = utcDate(invoice.due);
+  const today = utcDate(asOf);
+  if (due === null || today === null) throw new Error('Enter valid due and assessment dates.');
+  const {outstanding} = calculate(invoice);
+  const delta = (today - due) / day;
+  const daysOverdue = Math.max(0, delta);
+  const feeRate = rate(invoice.lateRate, 'Monthly late fee');
+  const lateFee = round(outstanding * feeRate * BigInt(daysOverdue), 300000n);
+  const stage = outstanding === 0n ? null : delta >= 30 ? 'final' : delta >= 14 ? 'formal' : delta >= 3 ? 'gentle' : delta <= 0 ? 'pre-due' : null;
+  const bucket = outstanding === 0n ? 'Settled' : delta <= 0 ? 'Current' : delta <= 30 ? '1–30 days' : delta <= 60 ? '31–60 days' : delta <= 90 ? '61–90 days' : '91+ days';
+  return {delta, daysOverdue, bucket, outstanding, lateFee, withFee: outstanding + lateFee, stage};
+}
+
+const stages = {
+  'pre-due': 'Pre-due reminder', gentle: 'Day +3 gentle reminder',
+  formal: 'Day +14 formal follow-up', final: 'Day +30 final notice'
+};
+
+function chaseEmail(invoice, asOf, selectedStage) {
+  const status = aging(invoice, asOf);
+  const stage = selectedStage || status.stage;
+  if (status.outstanding === 0n || !Object.hasOwn(stages, stage)) return null;
+  const reference = String(invoice.number || 'your invoice').replace(/[\r\n]+/g, ' ');
+  const amount = money(status.outstanding, invoice.currency);
+  const copy = {
+    'pre-due': `A quick reminder that invoice ${reference} for ${amount} is due on ${invoice.due}. Could you confirm it is scheduled for payment or let me know if you need anything from me?`,
+    gentle: `I’m checking in on invoice ${reference}. The ${amount} balance was due on ${invoice.due}. Could you confirm the expected payment date? I’m happy to resend any details your team needs.`,
+    formal: `Our records show ${amount} outstanding on invoice ${reference}, due on ${invoice.due}. Please arrange payment or provide a confirmed settlement date within three business days. If there is a discrepancy, please specify it so we can resolve it promptly.`,
+    final: `This is a final payment request for invoice ${reference}. The outstanding balance of ${amount} was due on ${invoice.due}. Please remit payment within five business days or send a written proposal for settlement. If we receive neither, we will review the next steps available under our agreement.`
+  };
+  return {subject: stages[stage] + ' | ' + reference, body: `Hello ${invoice.client || 'Accounts Payable'},\n\n${copy[stage]}\n\nIf payment has already been sent, please share the remittance reference.\n\nThank you,\n${invoice.supplier || 'Your studio'}`};
+}
+
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char =>
+  ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
+
+function csvCell(value) {
+  const input = String(value ?? '');
+  const safe = /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(input) ? "'" + input : input;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
+function invoiceCSV(invoice) {
+  const result = calculate(invoice);
+  const rows = [
+    ['Invoice', 'Currency', 'Milestone', 'Description', 'Quantity', 'Unit price', 'Project line amount'],
+    ...result.lines.map(line => [invoice.number, invoice.currency, line.milestone, line.description, line.quantity, line.unitPrice, decimal(line.amount)]),
+    [], ['Invoice subtotal', decimal(result.billSubtotal)], ['Invoice tax', decimal(result.billTax)],
+    ['Invoice total', decimal(result.total)], ['Payments', decimal(result.paid)], ['Amount due', decimal(result.outstanding)]
+  ];
+  return rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+function invoiceHTML(invoice) {
+  const result = calculate(invoice);
+  const e = escapeHTML;
+  const amount = cents => e(money(cents, invoice.currency));
+  const phase = {full: 'Full project', deposit: 'Deposit', balance: 'Final balance'}[invoice.phase];
+  const rows = result.lines.map(line => '<tr><td>' + e(line.milestone) + '</td><td>' + e(line.description) +
+    '</td><td>' + e(line.quantity) + '</td><td>' + e(line.unitPrice) + '</td><td>' + amount(line.amount) + '</td></tr>').join('');
+  return `<article class="invoice"><header><div><h2>Invoice</h2><div>${e(invoice.number)} · ${phase}</div></div><div>Issued ${e(invoice.issued)}<br>Due ${e(invoice.due)}<br>${e(invoice.terms)}</div></header>
+  <div class="parties"><div><strong>From</strong><br>${e(invoice.supplier)}<br>${e(invoice.supplierAddress)}</div><div><strong>Bill to</strong><br>${e(invoice.client)}<br>${e(invoice.clientAddress)}<br>${e(invoice.apEmail)}<br>${present(invoice.po) ? 'PO ' + e(invoice.po) : invoice.poWaived ? 'PO waived by client' : ''}</div></div>
+  <table><caption>Project line items · ${e(invoice.currency)}</caption><thead><tr><th>Milestone</th><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <dl><dt>Project total incl. tax</dt><dd>${amount(result.projectTotal)}</dd>${invoice.phase === 'full' ? '' : `<dt>Deposit allocation (${e(invoice.depositRate)}%)</dt><dd>${amount(result.deposit)}</dd>`}
+  <dt>Invoice subtotal</dt><dd>${amount(result.billSubtotal)}</dd><dt>Tax (${e(invoice.taxRate)}%)</dt><dd>${amount(result.billTax)}</dd><dt>Invoice total</dt><dd>${amount(result.total)}</dd><dt>Payments received</dt><dd>${amount(result.paid)}</dd>${result.credit ? `<dt>Overpayment</dt><dd>${amount(result.credit)}</dd>` : ''}<dt><strong>Amount due</strong></dt><dd><strong>${amount(result.outstanding)}</strong></dd></dl>
+  <section class="payment"><strong>Payment details</strong><br>${e(invoice.paymentDetails)}${invoice.rail === 'wire' ? `<br>SWIFT/BIC ${e(invoice.swift)}${present(invoice.iban) ? '<br>IBAN ' + e(invoice.iban) : ''}${present(invoice.account) ? '<br>Account ' + e(invoice.account) : ''}` : ''}<p>${e(invoice.taxNote)}</p><p>${e(invoice.lateClause)}</p></section></article>`;
+}
+
+const printCSS = `
+.invoice{background:#fff;color:#1b2523;padding:clamp(16px,4vw,42px);font:14px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+.invoice header,.invoice .parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;white-space:pre-line}
+.invoice h2{font:38px Georgia,serif;margin:0}.invoice table{width:100%;border-collapse:collapse;table-layout:fixed}
+.invoice caption{text-align:left;font-weight:700}.invoice th,.invoice td{padding:8px 4px;text-align:left;border-bottom:1px solid #d4d9d6;vertical-align:top}
+.invoice th:nth-child(2){width:29%}.invoice th:nth-child(3){width:9%}.invoice dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;margin:22px 0 22px auto;max-width:370px}
+.invoice dd{text-align:right;margin:0}.invoice .payment{white-space:pre-line;border-top:1px solid #d4d9d6;padding-top:14px}
+@media print{.invoice{padding:0}.invoice tr,.invoice dl{break-inside:avoid} @page{margin:15mm}}
+`;
+
+function printableHTML(invoice) {
+  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice ' +
+    escapeHTML(invoice.number) + '</title><style>body{max-width:850px;margin:auto}' + printCSS + '</style><body>' + invoiceHTML(invoice) + '</body></html>';
+}
+
+const base = {
+  issued: '2026-10-01', due: '2026-10-31', terms: 'Net 30', poWaived: false,
+  phase: 'full', taxRate: '0', depositRate: '40', paid: '0', lateRate: '0',
+  lateClause: 'No late fee applies under this agreement.', declaredSubtotal: '', declaredTax: '', declaredTotal: '',
+  swift: '', iban: '', account: ''
+};
+
+const fixtures = [
+  {
+    ...base, title: '01 / Identity system', number: 'FW-1042', currency: 'USD',
+    supplier: 'Fieldwork Type Studio', supplierAddress: '48 Example Avenue\nPortland, OR 97205, USA',
+    client: 'Mesa Archive Coffee', clientAddress: '22 Sample Lane\nSanta Fe, NM 87501, USA',
+    apEmail: 'ap@mesa-archive.example', po: 'MAC-771', rail: 'local',
+    paymentDetails: 'ACH via vendor portal · Fieldwork Type Studio\nUse invoice FW-1042 as the payment reference.',
+    taxNote: 'Synthetic example · no tax charged.', phase: 'deposit',
+    lines: [
+      {milestone: 'Discovery', description: 'Workshop and identity direction', quantity: '1', unitPrice: '1800'},
+      {milestone: 'Delivery', description: 'Identity system and production files', quantity: '1', unitPrice: '4200'}
+    ]
+  },
+  {
+    ...base, title: '02 / Exhibition photography', number: 'BL-0226', currency: 'EUR', phase: 'balance',
+    supplier: 'Basin Light Photography', supplierAddress: '20 Rue Exemple\n75011 Paris, France',
+    client: 'North Quay Exhibitions', clientAddress: '18 Example Street\n10115 Berlin, Germany',
+    apEmail: 'finance@north-quay.example', po: 'NQ-206', rail: 'wire', swift: 'TESTFRPP',
+    iban: 'FR00 0000 0000 0000 0000 0000 000', paymentDetails: 'EUR bank wire · Basin Light Photography · fictional routing',
+    taxRate: '20', taxNote: 'Synthetic example · illustrative 20% tax.',
+    lines: [
+      {milestone: 'Capture', description: 'Exhibition photography shoot', quantity: '2', unitPrice: '850'},
+      {milestone: 'Post', description: 'Retouching and color mastering', quantity: '24', unitPrice: '35'}
+    ]
+  },
+  {
+    ...base, title: '03 / Sound post-production', number: 'SO-017', currency: 'GBP',
+    supplier: 'Soft Offset Audio', supplierAddress: '9 Sample Yard\nBristol BS1 1AA, UK',
+    client: 'Still Harbour Pictures', clientAddress: '31 Example Lane\nLondon E1 1AA, UK',
+    apEmail: 'payables@still-harbour.example', po: '', poWaived: true, rail: 'local',
+    paymentDetails: 'UK bank transfer · vendor record on file · reference SO-017',
+    taxNote: 'Synthetic example · no tax charged.', paid: '350', lateRate: '1',
+    lateClause: 'Per the example agreement, 1% simple monthly fee on overdue principal, prorated over 30 days.',
+    lines: [
+      {milestone: 'Sound edit', description: 'Dialogue cleanup and sound design', quantity: '1', unitPrice: '1250'},
+      {milestone: 'Mix', description: 'Stereo master and deliverable stems', quantity: '1', unitPrice: '750'}
+    ]
+  },
+  {
+    ...base, title: '04 / Motion campaign', number: 'CM-084', currency: 'AED',
+    supplier: 'Contour Motion Lab', supplierAddress: 'Studio 04, Example District\nDubai, UAE',
+    client: 'Sandbar Hospitality', clientAddress: 'Sample Tower, Level 3\nAbu Dhabi, UAE',
+    apEmail: 'ap@sandbar.example', po: '', rail: 'wire', swift: '', account: '',
+    paymentDetails: 'AED wire · Contour Motion Lab · routing pending', taxRate: '5',
+    taxNote: 'Synthetic example · illustrative 5% tax.', declaredTotal: '8300',
+    lines: [
+      {milestone: 'Design', description: 'Styleframes and motion treatment', quantity: '1', unitPrice: '3200'},
+      {milestone: 'Animation', description: 'Six campaign cutdowns', quantity: '6', unitPrice: '800'}
+    ]
+  }
+];
+
+
+const el = id => document.getElementById(id);
+const e = escapeHTML;
+const lineSeed = {milestone: '', description: '', quantity: '1', unitPrice: '0'};
+const groups = {
+  identity: [
+    ['number', 'Invoice number'], ['currency', 'Currency', currencies],
+    ['issued', 'Issue date', 'date'], ['due', 'Due date', 'date'],
+    ['terms', 'Terms · Net 30, Fixed date, or Due on receipt'],
+    ['apEmail', 'Accounts payable email', 'email'], ['supplier', 'Supplier legal name'],
+    ['client', 'Client legal name'], ['supplierAddress', 'Supplier billing address', 'area'],
+    ['clientAddress', 'Client billing address', 'area'], ['po', 'Purchase order'],
+    ['poWaived', 'Client waived the PO', 'checkbox']
+  ],
+  finance: [
+    ['phase', 'Invoice phase', [['full', 'Full project'], ['deposit', 'Deposit'], ['balance', 'Final balance']]],
+    ['depositRate', 'Deposit %'], ['taxRate', 'Tax %'], ['paid', 'Payments on this invoice'],
+    ['declaredSubtotal', 'Imported subtotal (optional)'], ['declaredTax', 'Imported tax (optional)'],
+    ['declaredTotal', 'Imported total (optional)']
+  ],
+  payment: [
+    ['rail', 'Payment rail', [['', 'Choose payment rail'], ['wire', 'International wire'], ['local', 'Domestic transfer'], ['other', 'Other']]],
+    ['swift', 'SWIFT / BIC'], ['iban', 'IBAN'], ['account', 'Account identifier if no IBAN'],
+    ['paymentDetails', 'Recipient and payment instructions', 'area', true],
+    ['taxNote', 'Tax / VAT ID or tax treatment note', 'area', true],
+    ['lateClause', 'Agreed late-fee clause or no-fee note', 'area', true]
+  ],
+  followup: [
+    ['asOf', 'Assess as of', 'date'], ['lateRate', 'Agreed monthly late fee %'],
+    ['stage', 'Email stage', [['', 'Automatic'], ...Object.entries(stages)], true]
+  ]
+};
+const lineFields = [['milestone', 'Milestone'], ['description', 'Description'], ['quantity', 'Quantity'], ['unitPrice', 'Unit price']];
+const numeric = ['quantity', 'unitPrice', 'depositRate', 'taxRate', 'paid', 'lateRate', 'declaredSubtotal', 'declaredTax', 'declaredTotal'];
+
+function field([id, label, type, wide], line = false) {
+  const key = line ? 'data-field="' + id + '"' : 'id="' + id + '"';
+  if (type === 'checkbox') return `<label class="wide"><input ${key} type="checkbox">${label}</label>`;
+  let input;
+  if (Array.isArray(type)) {
+    input = '<select ' + key + '>' + type.map(option => {
+      const [value, name] = Array.isArray(option) ? option : [option, option];
+      return '<option value="' + e(value) + '">' + e(name) + '</option>';
+    }).join('') + '</select>';
+  } else if (type === 'area') {
+    input = '<textarea ' + key + ' rows="2"></textarea>';
+  } else {
+    input = '<input ' + key + ' type="' + (type || 'text') + '"' + (numeric.includes(id) ? ' inputmode="decimal"' : '') + '>';
+  }
+  return `<label${wide ? ' class="wide"' : ''}>${label}${input}</label>`;
+}
+
+for (const [id, fields] of Object.entries(groups)) el(id).innerHTML = fields.map(item => field(item)).join('');
+for (const [index, fixture] of fixtures.entries()) el('fixture').add(new Option(fixture.title, String(index)));
+
+function localDate() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value => String(value).padStart(2, '0')).join('-');
+}
+
+function blank() {
+  const today = localDate();
+  return {currency: 'USD', phase: 'full', issued: today, due: addDays(today, 30), terms: 'Net 30',
+    depositRate: '40', taxRate: '0', lateRate: '0', paid: '0', lines: [{...lineSeed}]};
+}
+
+function addLine(values = lineSeed) {
+  const row = document.createElement('fieldset');
+  row.className = 'line';
+  row.innerHTML = '<legend>Milestone</legend><div class="line-grid">' +
+    lineFields.map(item => field(item, true)).join('') + '</div><button type="button">Remove milestone</button>';
+  for (const input of row.querySelectorAll('input')) input.value = values[input.dataset.field] ?? '';
+  row.querySelector('button').addEventListener('click', () => {
+    row.remove();
+    el('add').focus();
+    refresh();
+  });
+  el('lines').append(row);
+  return row;
+}
+
+const fields = Object.values(groups).flat();
+function load(data) {
+  for (const [id, , type] of fields) {
+    if (type === 'checkbox') el(id).checked = data[id] === true;
+    else el(id).value = data[id] ?? (id === 'asOf' ? localDate() : '');
+  }
+  el('lines').replaceChildren();
+  for (const line of data.lines) addLine(line);
+  refresh();
+}
+
+function model() {
+  const data = Object.fromEntries(fields.map(([id, , type]) => [id, type === 'checkbox' ? el(id).checked : el(id).value]));
+  data.lines = Array.from(el('lines').children, row =>
+    Object.fromEntries(Array.from(row.querySelectorAll('input'), input => [input.dataset.field, input.value])));
+  return data;
+}
+
+function report(message) { el('status').textContent = message; }
+
+function refresh() {
+  const data = model();
+  const checks = audit(data);
+  el('score').textContent = checks.filter(check => check.pass).length + ' / ' + checks.length + ' clear';
+  el('checks').innerHTML = checks.map(check =>
+    '<li class="' + (check.pass ? 'pass">✓ Clear · ' : 'fail">! Review · ') + e(check.label) + '</li>').join('');
+  report('');
+  let valid = false;
+  try {
+    el('preview').innerHTML = invoiceHTML(data);
+    valid = true;
+  } catch (error) {
+    el('preview').replaceChildren();
+    report(error.message);
+  }
+  for (const id of ['print', 'html', 'csv']) el(id).disabled = !valid;
+
+  let draft;
+  try {
+    if (!valid) throw new Error('Correct the invoice amounts to assess overdue status.');
+    const status = aging(data, data.asOf);
+    el('aging').textContent = status.bucket + ' · ' + status.daysOverdue + ' days overdue · ' +
+      money(status.lateFee, data.currency) + ' estimated fee · ' + money(status.withFee, data.currency) + ' with fee';
+    draft = chaseEmail(data, data.asOf, data.stage);
+    if (!draft) el('aging').textContent += status.outstanding === 0n ? ' · No outstanding payment.' : ' · Select a stage to draft manually.';
+  } catch (error) {
+    el('aging').textContent = error.message;
+  }
+  el('subject').value = draft?.subject ?? '';
+  el('draft').value = draft?.body ?? '';
+  el('copy').disabled = !draft;
+}
+
+function download(contents, extension, type) {
+  const name = model().number.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80) || 'invoice';
+  const url = URL.createObjectURL(new Blob([contents], {type}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name + '.' + extension;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+el('editor').addEventListener('submit', event => event.preventDefault());
+el('editor').addEventListener('input', refresh);
+el('fixture').addEventListener('change', () => {
+  const choice = el('fixture').value;
+  if (choice) load(choice === 'blank' ? blank() : fixtures[Number(choice)]);
+  el('fixture').value = '';
+});
+el('add').addEventListener('click', () => {
+  addLine().querySelector('input').focus();
+  refresh();
+});
+el('print').addEventListener('click', () => window.print());
+el('html').addEventListener('click', () => download(printableHTML(model()), 'html', 'text/html;charset=utf-8'));
+el('csv').addEventListener('click', () => download('\uFEFF' + invoiceCSV(model()), 'csv', 'text/csv;charset=utf-8'));
+el('save').addEventListener('click', () => download(JSON.stringify({version: 1, invoice: model()}, null, 2), 'json', 'application/json'));
+el('open').addEventListener('change', async () => {
+  const file = el('open').files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw new Error('Saved work must be smaller than 2 MB.');
+    const saved = JSON.parse(await file.text());
+    const data = saved?.invoice;
+    if (saved?.version !== 1 || !Array.isArray(data?.lines) ||
+      !fields.every(([id, , type]) => typeof data[id] === (type === 'checkbox' ? 'boolean' : 'string')) ||
+      !data.lines.every(line => lineFields.every(([id]) => typeof line?.[id] === 'string'))) {
+      throw new Error('Choose a JSON file exported through Save work.');
+    }
+    load(data);
+  } catch (error) {
+    report(error.message);
+  } finally {
+    el('open').value = '';
+  }
+});
+el('copy').addEventListener('click', async () => {
+  const draft = 'Subject: ' + el('subject').value + '\n\n' + el('draft').value;
+  try {
+    await navigator.clipboard.writeText(draft);
+    report('Email draft copied.');
+  } catch {
+    el('draft').focus();
+    el('draft').select();
+    report('Copy the selected message and subject manually.');
+  }
+});
+load(blank());
+
+</script>
+</body>
+</html>

@@ -3,38 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scope Studio — Local-First Document & Contract Workbench</title>
-  <meta name="description" content="Offline-first Chrome extensions and standalone browser tools for creative directors, agencies, freelancers, and operators. Exact-quote brief diffs and contract red-flag screening." />
+  <title>Scope Studio — Local-First Software Toolkits (Zero Subscriptions)</title>
+  <meta name="description" content="Offline-first browser workbenches and Chrome extensions for creative directors, agencies, freelancers, editors, and operators. One-time purchase, 100% local privacy." />
   <style>
     :root { --bg: #F7F3EC; --ink: #1E1B18; --muted: #5C534C; --accent: #9A3412; --line: #DFD6C7; --card: #FFFFFF; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 24px 72px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 24px 72px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 12px; }
     .brand { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
     .mark { width: 26px; height: 26px; border-radius: 6px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
     nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 14px; }
     nav a:hover { color: var(--ink); }
-    .hero { padding: 56px 0 40px; max-width: 740px; }
+    .hero { padding: 52px 0 36px; max-width: 780px; }
     .eyebrow { text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; color: var(--accent); font-weight: 700; }
     h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.08; letter-spacing: -0.03em; margin: 12px 0 18px; }
     .lead { font-size: 18px; color: var(--muted); margin: 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 24px; margin-top: 32px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; margin-top: 32px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
     .card.dark { background: #121914; color: #F2F4EF; border-color: #263329; }
     .card.dark .muted { color: #B5C2B7; }
-    .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 9px; border-radius: 99px; background: #F5E6DC; color: var(--accent); margin-bottom: 14px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 9px; border-radius: 99px; background: #F5E6DC; color: var(--accent); margin-bottom: 12px; }
     .card.dark .badge { background: #233326; color: #C8F03C; }
-    h2 { margin: 0 0 10px; font-size: 24px; letter-spacing: -0.02em; }
-    .muted { color: var(--muted); font-size: 15px; }
-    ul { padding-left: 18px; margin: 16px 0 24px; font-size: 14px; }
-    li { margin-bottom: 8px; }
-    .price-row { display: flex; align-items: baseline; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--line); margin-top: 8px; }
+    h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); font-size: 14px; }
+    ul { padding-left: 18px; margin: 14px 0 20px; font-size: 13.5px; }
+    li { margin-bottom: 6px; }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 6px; }
     .card.dark .price-row { border-color: #263329; }
-    .price { font-size: 26px; font-weight: 700; }
-    .price span { font-size: 13px; font-weight: 500; opacity: 0.7; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid var(--ink); color: var(--ink); }
+    .price { font-size: 24px; font-weight: 700; }
+    .price span { font-size: 12.5px; font-weight: 500; opacity: 0.7; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn { display: inline-block; padding: 9px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none; border: 1px solid var(--ink); color: var(--ink); }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .card.dark .btn { border-color: #465B4B; color: #F2F4EF; }
     .card.dark .btn.primary { background: #C8F03C; border-color: #C8F03C; color: #121914; }
@@ -51,7 +51,7 @@
     <header>
       <div class="brand"><span class="mark">S</span> Scope Studio</div>
       <nav>
-        <a href="#products">Products</a>
+        <a href="#products">6 Toolkits</a>
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
         <a href="/refund.html">Refunds</a>
@@ -60,9 +60,9 @@
     </header>
 
     <section class="hero">
-      <div class="eyebrow">Local-First Studio Software &middot; Zero Subscriptions</div>
-      <h1>Catch scope creep and fine-print traps before you sign.</h1>
-      <p class="lead">Scope Studio builds offline-first Chrome MV3 extensions and standalone browser workbenches for independent directors, agencies, freelancers, and operators. Every finding is backed by exact quoted source text — no server uploads, no monthly seats.</p>
+      <div class="eyebrow">6 Local-First Studio Toolkits &middot; Zero Subscriptions &middot; 100% Offline Privacy</div>
+      <h1>Precision offline software for independent studios, freelancers, and operators.</h1>
+      <p class="lead">Every Scope Studio workbench runs 100% locally in your browser memory — zero cloud uploads, zero bank logins, zero monthly seats. Try every interactive demo free, then own the complete offline Pro Kit forever.</p>
     </section>
 
     <section id="products" class="grid">
@@ -70,23 +70,18 @@
         <div>
           <span class="badge">Creative Briefs &amp; SOWs</span>
           <h2>Scope Ledger Pro Kit</h2>
-          <p class="muted">Compare an agreed creative brief against a client revision, verify every added deliverable, deadline shift, or usage expansion with exact source quotes, and export a client-ready Change Order.</p>
+          <p class="muted">Compare an agreed brief against a client revision with exact quoted source spans, flag scope creep, and export client-ready Change Orders.</p>
           <ul>
-            <li>Standalone offline HTML workbench + Chrome MV3 side-panel extension</li>
-            <li>Exact source-span citation validator (zero hallucinated quotes)</li>
-            <li>Markdown, CSV batch export &amp; printable HTML addendum</li>
-            <li>5 editable studio SOW &amp; change-order templates + 10 sample briefs</li>
-            <li>Optional BYO-Key AI review with editable redaction preview</li>
+            <li>Standalone offline HTML app + Chrome MV3 side panel</li>
+            <li>Deterministic exact-quote citation validator</li>
+            <li>Markdown, CSV &amp; printable HTML addendum + 5 studio SOW templates</li>
           </ul>
         </div>
         <div>
-          <div class="price-row">
-            <div class="price">$24 <span>USD &middot; one-time download</span></div>
-          </div>
+          <div class="price-row"><div class="price">$24 <span>USD &middot; one-time</span></div></div>
           <div class="actions">
             <a class="btn primary" href="https://www.creem.io/product/prod_119njMLOH1YhNwyM4lA46L" target="_blank" rel="noopener">Buy Pro Kit &mdash; $24</a>
-            <a class="btn" href="/scope-ledger/">Live Interactive Demo</a>
-            <a class="btn" href="https://github.com/adoniscooool/scope-ledger" target="_blank" rel="noopener">Docs</a>
+            <a class="btn" href="/scope-ledger/">Live Demo</a>
           </div>
         </div>
       </article>
@@ -95,23 +90,98 @@
         <div>
           <span class="badge">Contracts, Leases &amp; NDAs</span>
           <h2>ClauseRadar Pro Kit</h2>
-          <p class="muted">Screen rental leases, freelance agreements, NDAs, and SaaS terms locally in your browser across 8 high-risk fine-print categories, then generate editable negotiation or opt-out emails.</p>
+          <p class="muted">Scan leases, freelance contracts, NDAs, and SaaS terms offline across 8 fine-print risk categories with exact quotes and negotiation emails.</p>
           <ul>
-            <li>Standalone offline HTML scanner + Chrome MV3 side-panel extension</li>
-            <li>Flags auto-renewals, cancellation traps, fee hikes, IP overreach &amp; arbitration</li>
-            <li>Every alert links directly to exact quoted wording in your document</li>
-            <li>8 editable negotiation, redline &amp; cancellation email templates</li>
-            <li>Informational screening tool (not legal advice) &middot; 100% private</li>
+            <li>Standalone offline HTML scanner + Chrome MV3 side panel</li>
+            <li>Flags auto-renewals, fee hikes, IP overreach &amp; arbitration</li>
+            <li>8 editable negotiation, redline &amp; cancellation templates</li>
           </ul>
         </div>
         <div>
-          <div class="price-row">
-            <div class="price">$19 <span>USD &middot; one-time download</span></div>
-          </div>
+          <div class="price-row"><div class="price">$19 <span>USD &middot; one-time</span></div></div>
           <div class="actions">
             <a class="btn primary" href="https://www.creem.io/product/prod_39aRsxxtb4L8lLKUrCEOIg" target="_blank" rel="noopener">Buy Pro Kit &mdash; $19</a>
-            <a class="btn" href="/clause-radar/">Live Interactive Demo</a>
-            <a class="btn" href="https://github.com/adoniscooool/clause-radar" target="_blank" rel="noopener">Docs</a>
+            <a class="btn" href="/clause-radar/">Live Demo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card dark">
+        <div>
+          <span class="badge">Video &amp; Audio Post-Production</span>
+          <h2>MediaSpec QC Pro Kit</h2>
+          <p class="muted">Inspect unreleased video &amp; audio masters directly in browser memory — 8 delivery presets, TikTok/Reels safe-zone HUDs, and audio peak checks.</p>
+          <ul>
+            <li>Zero cloud uploads — reads local files in browser RAM</li>
+            <li>YouTube, TikTok/Reels 9:16, IG 4:5, Festival &amp; Broadcast presets</li>
+            <li>Signed Client QC Sign-Off reports + 6 delivery checklists</li>
+          </ul>
+        </div>
+        <div>
+          <div class="price-row"><div class="price">$29 <span>USD &middot; one-time</span></div></div>
+          <div class="actions">
+            <a class="btn primary" href="https://www.creem.io/product/prod_25uGdlH0b4loBd6zYRV01p" target="_blank" rel="noopener">Buy Pro Kit &mdash; $29</a>
+            <a class="btn" href="/mediaspec-qc/">Live Demo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="badge">Zero-Bank-Login Finance</span>
+          <h2>SubAudit Local Pro Kit</h2>
+          <p class="muted">Drop any bank or credit-card CSV statement offline to detect zombie subscriptions, silent &gt;5% price hikes, and annualized burn.</p>
+          <ul>
+            <li>No Plaid, no bank credentials, 100% local CSV/TSV parser</li>
+            <li>Automatic merchant normalization &amp; recurrence detection</li>
+            <li>1-click cancellation &amp; dispute email generator + 6 templates</li>
+          </ul>
+        </div>
+        <div>
+          <div class="price-row"><div class="price">$19 <span>USD &middot; one-time</span></div></div>
+          <div class="actions">
+            <a class="btn primary" href="https://www.creem.io/product/prod_1ZsRntSFOhpYNkw9mRFFYc" target="_blank" rel="noopener">Buy Pro Kit &mdash; $19</a>
+            <a class="btn" href="/sub-audit/">Live Demo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="badge">Freelance Billing &amp; AR</span>
+          <h2>InvoiceGuard Studio Pro Kit</h2>
+          <p class="muted">12-point invoice pre-flight auditor, multi-currency international invoice builder, and diplomatic-to-firm overdue chase email workbench.</p>
+          <ul>
+            <li>Catches missing PO#, VAT/GST, SWIFT/IBAN &amp; math errors before send</li>
+            <li>USD / EUR / GBP / CNY / AED milestone &amp; deposit invoicing</li>
+            <li>4-stage overdue chase templates + late-fee calculator</li>
+          </ul>
+        </div>
+        <div>
+          <div class="price-row"><div class="price">$19 <span>USD &middot; one-time</span></div></div>
+          <div class="actions">
+            <a class="btn primary" href="https://www.creem.io/product/prod_2ZM3vBD8rjzVPcizvaQd5E" target="_blank" rel="noopener">Buy Pro Kit &mdash; $19</a>
+            <a class="btn" href="/invoice-guard/">Live Demo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card dark">
+        <div>
+          <span class="badge">AI Workflow Engineering</span>
+          <h2>PromptVault Local Pro Kit</h2>
+          <p class="muted">Offline prompt version control, line/word side-by-side diff viewer, <code>{{variable}}</code> matrix expansion, linter, and token/cost estimator.</p>
+          <ul>
+            <li>Immutable local snapshots + JSON/Markdown full vault backup</li>
+            <li>Cartesian variable batch expander + deterministic prompt linter</li>
+            <li>8 production starter prompt templates across code, film &amp; ops</li>
+          </ul>
+        </div>
+        <div>
+          <div class="price-row"><div class="price">$19 <span>USD &middot; one-time</span></div></div>
+          <div class="actions">
+            <a class="btn primary" href="https://www.creem.io/product/prod_6n0GUuIgEFUxQRLHR3tFxX" target="_blank" rel="noopener">Buy Pro Kit &mdash; $19</a>
+            <a class="btn" href="/prompt-vault/">Live Demo</a>
           </div>
         </div>
       </article>
@@ -122,11 +192,11 @@
       <div class="facts">
         <div class="fact">
           <h3>Instant Digital Download</h3>
-          <p>Purchases deliver a complete, self-contained ZIP archive containing the standalone offline web app, unpacked Chrome MV3 extension, and editable templates.</p>
+          <p>Purchases deliver a complete, self-contained ZIP archive containing the standalone offline HTML app, templates, and commercial license.</p>
         </div>
         <div class="fact">
           <h3>100% Local Privacy</h3>
-          <p>All core comparisons and contract scans run locally in your browser memory. We operate no cloud database and never store your documents.</p>
+          <p>All core comparisons, scans, CSV audits, and media checks run locally in browser memory. We operate no cloud database and never store your files.</p>
         </div>
         <div class="fact">
           <h3>14-Day Refund Guarantee</h3>

@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src blob:; media-src blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MediaSpec QC</title>
+<style>
+:root{color-scheme:dark;--base:#101313;--panel:#191d1c;--well:#101413;--line:#343c37;--text:#f2f3ed;--muted:#b5bdb4;--mint:#a8ebbd;--warm:#f4ce8f;--fail:#ffaca0;font:15px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--text)}[hidden]{display:none!important}
+.masthead{height:66px;padding:0 max(24px,calc((100vw - 1320px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#151917;gap:12px}
+.brand{font-size:20px;letter-spacing:-.04em;display:flex;align-items:center;gap:5px;white-space:nowrap}.brand strong{color:var(--mint)}
+.mark{width:22px;height:16px;border:2px solid var(--mint);border-radius:3px;margin-right:8px;position:relative}.mark::after{content:'';position:absolute;inset:4px 6px;background:var(--mint)}
+.local,.panel-head span,footer{font:11px/1.5 ui-monospace,monospace;letter-spacing:.07em;color:var(--mint)}
+main{width:min(1320px,calc(100% - 48px));margin:auto}.intro{margin:34px 0 24px}h1{font-size:clamp(43px,6vw,75px);line-height:1;letter-spacing:-.075em;margin:0 0 12px}.intro p{margin:0;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.panel-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:15px;margin:0;font-weight:650}
+.stage{position:relative;height:clamp(230px,47vw,540px);display:grid;place-items:center;background:repeating-linear-gradient(0deg,#0c100e 0 23px,#161c18 23px 24px);overflow:hidden}.stage p{color:var(--muted);text-align:center;padding:1rem}.frame{position:absolute}.preview,.guides{position:absolute;inset:0}.preview>*{width:100%;height:100%;object-fit:contain;display:block}.preview audio{height:auto;position:absolute;bottom:8px}.guides{pointer-events:none}.guide{position:absolute;border:1px dashed var(--guide);box-shadow:0 0 0 1px #0007}.guide span{position:absolute;left:0;top:0;color:var(--guide);background:#101313e8;font:10px ui-monospace,monospace;padding:2px 4px;white-space:nowrap}
+.overlays,.exports{display:flex;flex-wrap:wrap;gap:8px}.overlays{padding:12px 16px 0}.toggle{display:flex;align-items:center;gap:6px}.overlays .toggle{padding:4px 8px;border:1px solid var(--line);border-radius:4px;font-size:12px}
+.controls{padding:16px;display:grid;gap:10px}.subtle{color:var(--muted);font-size:13px;margin:0}.monitor-note,.results-note{padding:10px 16px 14px}
+.drop{border:1px dashed #75877c;border-radius:7px;padding:15px 8px;display:grid;justify-items:center;gap:5px;background:var(--well);color:var(--muted);font-size:12px}.drop.active{border-color:var(--mint);background:#253a2d}
+button,.button,input:not([type=checkbox]):not([type=file]),select,textarea{font:inherit;border:1px solid #56635a;color:var(--text);border-radius:5px;padding:8px 10px;background:var(--well);min-width:0}
+button,.button{cursor:pointer;font-weight:650;text-align:center}.primary{background:var(--mint);color:#15261c;border-color:var(--mint)}button:hover,.button:hover{border-color:var(--mint)}:focus-visible,.drop:focus-within .button{outline:2px solid var(--warm);outline-offset:2px}button:disabled{opacity:.55;cursor:default}input[type=checkbox]{accent-color:var(--mint)}
+.demo-controls,.signoff label,.verification label,#fps-field{display:grid;gap:6px}.demo-controls{gap:9px}.demo-controls .toggle{display:flex}.demo-controls select{width:100%}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.results{margin:16px 0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}th,td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}td:first-child{font-weight:650}td:last-child{white-space:nowrap}.Pass{color:var(--mint)}.Review{color:var(--warm)}.Fail{color:var(--fail)}
+.signoff{padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.notes,.exports{grid-column:1/-1}textarea{width:100%;resize:vertical}.verification{padding:0 16px 12px}.verification summary{cursor:pointer;color:var(--muted)}.verification label{margin-top:9px}.verification pre{white-space:pre-wrap;overflow-wrap:anywhere}footer{color:var(--muted);display:flex;justify-content:space-between;padding:20px 0}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.stage{height:clamp(230px,60vw,510px)}}@media(max-width:530px){main{width:calc(100% - 24px)}.masthead{padding:0 12px}.signoff{grid-template-columns:1fr}th,td{padding:8px}footer{gap:8px}}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="brand"><span class="mark" aria-hidden="true"></span>MediaSpec <strong>QC</strong></div><span class="local">● OFFLINE WORKBENCH</span></header>
+<main>
+<div class="intro"><h1>Delivery QC</h1><p>Inspect local media, review framing and export a signed delivery record.</p></div>
+<div class="workspace">
+<section class="panel monitor" aria-labelledby="monitor-title">
+<div class="panel-head"><h2 id="monitor-title">Preview monitor</h2><span id="geometry">NO SIGNAL</span></div>
+<div id="stage" class="stage"><div id="frame" class="frame"><div id="preview" class="preview"></div><div id="guides" class="guides" aria-hidden="true"></div></div><p id="empty">Drop a media file or run a synthetic test card.</p></div>
+<div id="overlay-controls" class="overlays" aria-label="Safe-zone guides"></div>
+<p class="subtle monitor-note">Social guides approximate interface coverage. Title and action guides use centered 80% and 90% boxes.</p>
+</section>
+<section class="panel control" aria-labelledby="source-title">
+<div class="panel-head"><h2 id="source-title">Source &amp; preset</h2></div>
+<div class="controls">
+<label for="preset">Delivery preset</label><select id="preset"></select>
+<p id="target-note" class="subtle"></p>
+<div id="drop" class="drop"><label for="file" class="button primary">Choose local file</label><input class="visually-hidden" id="file" type="file" accept="video/*,audio/*,image/*,.mkv,.mov,.mxf,.wav"><span>or drag and drop here</span></div>
+<div class="demo-controls"><label id="variant-label" for="variant">Test-card raster</label><select id="variant" aria-labelledby="variant-label"></select>
+<label class="toggle"><input id="stress" type="checkbox"> Add clipping and a silence gap</label>
+<button type="button" id="demo">Run synthetic test</button></div>
+<label id="fps-field" hidden>Independently verified source fps<input id="fps" type="number" min="0.001" max="1000" step="any" placeholder="e.g. 24"></label>
+<button type="button" id="scan" hidden>Analyze audio</button>
+<p id="status" class="subtle" role="status" aria-live="polite">Ready for local inspection.</p>
+</div>
+</section>
+</div>
+<section class="panel results" aria-labelledby="results-title">
+<div class="panel-head"><h2 id="results-title">QC results</h2><span id="summary">AWAITING INPUT</span></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Measured</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead><tbody id="rows"><tr><td colspan="4">Load a source to see delivery checks.</td></tr></tbody></table></div>
+<p id="audio-details" class="subtle results-note" hidden></p>
+</section>
+<section class="panel" aria-labelledby="sign-title">
+<div class="panel-head"><h2 id="sign-title">Client sign-off</h2><span>ECDSA P-256</span></div>
+<form id="signoff" class="signoff">
+<label>Project or client<input id="project" required maxlength="180" autocomplete="off"></label>
+<label>Reviewer name<input id="reviewer" required maxlength="120" autocomplete="off"></label>
+<label>Disposition<select id="disposition"><option>QC record only</option><option>Approved for delivery</option><option>Changes requested</option></select></label>
+<label class="notes">Notes<textarea id="notes" maxlength="4000" rows="2"></textarea></label>
+<div class="exports"><button type="submit" value="html">Sign &amp; export HTML</button><button type="submit" value="md">Markdown</button><button type="submit" value="csv">CSV</button></div>
+<p id="export-status" role="status" class="subtle notes">The signature seals the report record. The reviewer name is self-attested.</p>
+</form>
+<details class="verification"><summary>Verify a signed record</summary><label for="token">Paste the signed record from an export</label><textarea id="token" rows="3" maxlength="1000000" spellcheck="false"></textarea><button id="verify" type="button">Verify signature</button><pre id="verification-result" role="status"></pre></details>
+</section>
+<footer>MediaSpec QC 1.0.0 <span>Files are processed on this device.</span></footer>
+</main>
+<script type="module">
+// core/specs.js
+const presets = [
+  {id:'youtube', name:'YouTube · 16:9', sizes:[[1920,1080],[3840,2160]], seconds:[1,43200], rates:[[8,12],[35,68]], note:'SDR upload guidance spans standard and high frame rates. The bitrate check uses total file bitrate as a proxy.'},
+  {id:'tiktok', name:'TikTok · 9:16', sizes:[[1080,1920]], seconds:[5,60], rates:[[4,20]], note:'House targets for short-form delivery. Confirm placement limits and preview UI in TikTok.'},
+  {id:'reels', name:'Instagram Reels · 9:16', sizes:[[1080,1920]], seconds:[3,90], rates:[[4,20]], note:'House targets for short-form delivery. Review placement and CTA occlusion in the app.'},
+  {id:'feed', name:'Instagram Feed · 4:5', sizes:[[1080,1350]], seconds:[3,60], rates:[[4,20]], images:true, note:'House targets for portrait stills and short video. Check the published crop.'},
+  {id:'dcp', name:'DCP / Festival · 24 fps', sizes:[[2048,1080],[4096,2160],[1998,1080],[2048,858],[3996,2160],[4096,1716]], fps:24, note:'Preview geometry for Full, Flat and Scope. Confirm frame rate independently and validate the actual DCP package separately.'},
+  {id:'broadcast', name:'Commercial Broadcast · 16:9', sizes:[[1920,1080]], seconds:[15,60], rates:[[25,100]], loudness:[-23,0.5,-1], note:'HD house profile with an EBU-style audio target. Confirm exact spot length, codec, scan type and station specification.'},
+  {id:'linkedin', name:'LinkedIn · 1:1 / 16:9', sizes:[[1080,1080],[1920,1080]], seconds:[3,1800], rates:[[4,20],[4,20]], note:'House targets for square and landscape deliveries. Confirm the selected LinkedIn placement.'},
+  {id:'podcast', name:'Podcast · WAV / MP3', audio:true, seconds:[1,14400], loudness:[-16,1,-1], note:'Production loudness target for mono or stereo. Confirm the host’s delivery format and channel requirements.'}
+];
+
+const positive = value => Number.isFinite(value) && value > 0;
+const bitrateMbps = (bytes, seconds) => positive(bytes) && positive(seconds) ? (bytes / seconds) * 8e-6 : null;
+
+function aspectLabel(width, height) {
+  if (![width,height].every(n => Number.isSafeInteger(n) && n > 0)) return 'Unavailable';
+  let a = width, b = height;
+  while (b) [a,b] = [b,a % b];
+  return `${width/a}:${height/a}`;
+}
+
+function validate(media, preset) {
+  const rows = [];
+  const add = (check, actual, target, pass, advisory = false) => rows.push({
+    check, actual:actual ?? 'Unavailable', target,
+    status:pass == null ? 'Review' : pass ? 'Pass' : advisory ? 'Review' : 'Fail'
+  });
+  const range = (check, value, [min,max], unit, advisory) =>
+    add(check, Number.isFinite(value) ? `${Number(value.toFixed(3))} ${unit}` : null,
+      `${min}–${max} ${unit}`, Number.isFinite(value) ? value >= min && value <= max : null, advisory);
+  const expected = preset.audio ? ['audio'] : preset.images ? ['video','image'] : ['video'];
+  add('Media type',media.kind,expected.join(' / '),expected.includes(media.kind));
+  if (preset.audio) add('Audio container',media.format,'WAV / MP3',media.format ? ['WAV','MP3'].includes(media.format) : null);
+  if (preset.sizes) {
+    const {width,height} = media;
+    const known = aspectLabel(width,height) !== 'Unavailable';
+    add('Display resolution',known ? `${width} × ${height}` : null,
+      preset.sizes.map(pair => pair.join(' × ')).join(' / '),
+      known ? preset.sizes.some(([w,h]) => width === w && height === h) : null);
+    add('Aspect ratio',known ? aspectLabel(width,height) : null,
+      [...new Set(preset.sizes.map(pair => aspectLabel(...pair)))].join(' / '),
+      known ? preset.sizes.some(([w,h]) => BigInt(width)*BigInt(h) === BigInt(height)*BigInt(w)) : null);
+  }
+  if (preset.seconds && !(media.kind === 'image' && preset.images)) range('Duration',media.duration,preset.seconds,'s');
+  if (preset.fps) add('Source frame rate',positive(media.fps) ? `${media.fps} fps (${media.fpsSource || 'reported'})` : null,
+    `${preset.fps} fps`,positive(media.fps) ? media.fps === preset.fps : null);
+  const sizeIndex = preset.sizes?.findIndex(([w,h]) => w === media.width && h === media.height);
+  if (preset.rates && media.kind === 'video') {
+    const rate = preset.rates.length === 1 ? preset.rates[0] : preset.rates[sizeIndex];
+    if (rate) range('Estimated total bitrate',bitrateMbps(media.bytes,media.duration),rate,'Mb/s',true);
+    else add('Estimated total bitrate',bitrateMbps(media.bytes,media.duration)?.toFixed(2),'Match a preset raster for bitrate guidance',null);
+  }
+  if (media.kind !== 'image') {
+    const audio = media.audio;
+    add('Sample peak',audio ? `${level(audio.samplePeakDb,'dBFS')}; ${audio.clippedSamples} full-scale sample(s)` : null,'Below full scale',audio ? audio.clippedSamples === 0 : null);
+    add('Estimated true peak',audio ? level(audio.truePeakDb,'dBTP') : null,'≤ −1 dBTP',audio ? audio.truePeakDb <= -1 : null,!preset.loudness);
+    add('Intersample overload',audio ? (audio.truePeakDb > 0 ? 'Detected (estimated)' : 'Clear (estimated)') : null,
+      'No estimated reconstructed peak above full scale',audio ? audio.truePeakDb <= 0 : null);
+    add('Silence gaps',audio ? `${audio.gapCount} gap(s); longest ${audio.longestGap.toFixed(2)} s` : null,
+      'Review gaps ≥ 0.5 s below −60 dBFS RMS',audio ? audio.gapCount === 0 : null,true);
+    if (preset.loudness) {
+      const [target,tolerance] = preset.loudness;
+      if (audio?.lufs === -Infinity) add('Integrated loudness','Below gate',`${target} ± ${tolerance} LUFS`,false);
+      else range('Integrated loudness (estimated)',audio?.lufs,[target-tolerance,target+tolerance],'LUFS');
+    }
+  }
+  return rows;
+}
+const level = (value,unit) => Number.isFinite(value) ? `${value.toFixed(2)} ${unit}` : `−∞ ${unit}`;
+
+// core/audio.js
+// Keep helpers scoped to this function so it can also run in a Blob worker.
+function analyzeAudio(channels, rate) {
+  const size = channels[0]?.length;
+  if (!size || !Number.isFinite(rate) || rate < 8000 ||
+      channels.some(channel => channel.length !== size)) throw new Error('Invalid PCM input.');
+  const db = amplitude => 20 * Math.log10(amplitude);
+  const sinc = x => x === 0 ? 1 : Math.sin(Math.PI*x)/(Math.PI*x);
+  const radius = 12;
+  const phases = [0.25,0.5,0.75].map(fraction => {
+    const taps = Array.from({length:radius*2},(_,i) => {
+      const x = i-radius+1-fraction;
+      return sinc(x)*(0.5+0.5*Math.cos(Math.PI*x/radius));
+    });
+    const sum = taps.reduce((a,b) => a+b,0);
+    return taps.map(tap => tap/sum);
+  });
+  const shelf = () => {
+    const k = Math.tan(Math.PI*1681.974450955533/rate);
+    const q = 0.7071752369554196, gain = 10**(3.999843853973347/20), mid = gain**0.4996667741545416;
+    const norm = 1+k/q+k*k;
+    return [(gain+mid*k/q+k*k)/norm,2*(k*k-gain)/norm,(gain-mid*k/q+k*k)/norm,
+      2*(k*k-1)/norm,(1-k/q+k*k)/norm];
+  };
+  const highpass = () => {
+    const k = Math.tan(Math.PI*38.13547087602444/rate), q = 0.5003270373238773;
+    const norm = 1+k/q+k*k;
+    return [1,-2,1,2*(k*k-1)/norm,(1-k/q+k*k)/norm];
+  };
+  const filter = ([b0,b1,b2,a1,a2]) => {
+    let z1 = 0, z2 = 0;
+    return x => {
+      const y = b0*x+z1;
+      z1 = b1*x-a1*y+z2;
+      z2 = b2*x-a2*y;
+      return y;
+    };
+  };
+  const step = Math.round(rate/10);
+  const quietStep = Math.round(rate/100);
+  const blocks = new Float64Array(Math.floor(size/step));
+  const quiet = new Float64Array(Math.ceil(size/quietStep));
+  let samplePeak = 0, truePeak = 0, clippedSamples = 0;
+  for (const channel of channels) {
+    const weightShelf = filter(shelf()), weightHighpass = filter(highpass());
+    let blockPower = 0, quietPower = 0, blockIndex = 0, quietIndex = 0;
+    let nextBlock = step-1, nextQuiet = quietStep-1;
+    // Triangle bound skips interpolation only when no tap sum can beat the peak.
+    const phaseBounds = phases.map(taps => taps.reduce((sum,tap) => sum+Math.abs(tap),0));
+    const segmentSize = 256;
+    for (let start = 0; start < size; start += segmentSize) {
+      const end = Math.min(size,start+segmentSize);
+      let bound = 0;
+      for (let i = Math.max(0,start-radius); i < Math.min(size,end+radius); i++) bound = Math.max(bound,Math.abs(channel[i]));
+      const interpolate = phaseBounds.some(norm => norm*bound > truePeak);
+      for (let i = start; i < end; i++) {
+        const x = channel[i], magnitude = Math.abs(x);
+        samplePeak = Math.max(samplePeak,magnitude);
+        if (magnitude >= 1) clippedSamples++;
+        quietPower += x*x;
+        const weighted = weightHighpass(weightShelf(x));
+        blockPower += weighted*weighted;
+        if (i === nextBlock) {
+          blocks[blockIndex++] += blockPower/step;
+          nextBlock += step;
+          blockPower = 0;
+        }
+        if (i === nextQuiet || i === size-1) {
+          quiet[quietIndex] = Math.max(quiet[quietIndex],quietPower/(i-quietIndex*quietStep+1));
+          quietIndex++;
+          nextQuiet += quietStep;
+          quietPower = 0;
+        }
+        if (interpolate) for (let phase = 0; phase < phases.length; phase++) {
+          if (phaseBounds[phase]*bound <= truePeak) continue;
+          const taps = phases[phase];
+          let value = 0;
+          for (let tap = 0; tap < taps.length; tap++) value += taps[tap]*(channel[i-radius+1+tap] ?? 0);
+          truePeak = Math.max(truePeak,Math.abs(value));
+        }
+        truePeak = Math.max(truePeak,magnitude);
+      }
+    }
+  }
+  let gapCount = 0, longestGap = 0, start = null;
+  const gaps = [];
+  for (let i = 0; i <= quiet.length; i++) {
+    if (i < quiet.length && quiet[i] <= 1e-6) {
+      start ??= i*quietStep/rate;
+    } else if (start !== null) {
+      const end = Math.min(i*quietStep,size)/rate;
+      if (end-start >= 0.5-1e-9) {
+        gapCount++;
+        longestGap = Math.max(longestGap,end-start);
+        if (gaps.length < 20) gaps.push({start,end});
+      }
+      start = null;
+    }
+  }
+  const loudness = power => -0.691+10*Math.log10(power);
+  let lufs = null;
+  if (channels.length <= 2 && blocks.length >= 4) {
+    const windows = [];
+    for (let i = 3; i < blocks.length; i++) {
+      const power = (blocks[i]+blocks[i-1]+blocks[i-2]+blocks[i-3])/4;
+      if (loudness(power) >= -70) windows.push(power);
+    }
+    const average = values => values.reduce((a,b) => a+b,0)/values.length;
+    const averagePower = average(windows);
+    lufs = windows.length ? loudness(average(windows.filter(power => power >= averagePower/10))) : -Infinity;
+  }
+  return {samplePeakDb:db(samplePeak),truePeakDb:db(truePeak),clippedSamples, intersampleOver:truePeak>1,
+    gapCount,longestGap,gaps,lufs};
+}
+
+// core/report.js
+const encoder = new TextEncoder();
+const encode = bytes => {
+  let binary = '';
+  for (const byte of new Uint8Array(bytes)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+};
+const decode = value => Uint8Array.from(atob(value),char => char.charCodeAt(0));
+const algorithm = {name:'ECDSA',namedCurve:'P-256'};
+const signing = {name:'ECDSA',hash:'SHA-256'};
+
+async function signReport(report, subtle = globalThis.crypto?.subtle) {
+  if (!subtle) throw new Error('This browser context does not provide Web Crypto. Open the HTML directly in a current desktop browser.');
+  const keys = await subtle.generateKey(algorithm,true,['sign','verify']);
+  const payload = encode(encoder.encode(JSON.stringify(report)));
+  const publicKey = encode(await subtle.exportKey('spki',keys.publicKey));
+  const signature = encode(await subtle.sign(signing,keys.privateKey,encoder.encode(payload)));
+  return [payload,publicKey,signature].join('.');
+}
+
+async function verifyReport(token, subtle = globalThis.crypto?.subtle) {
+  const parts = token.trim().split('.');
+  if (!subtle || parts.length !== 3 || token.length > 1000000) return null;
+  try {
+    const [payload,publicKey,signature] = parts;
+    const key = await subtle.importKey('spki',decode(publicKey),algorithm,false,['verify']);
+    if (!await subtle.verify(signing,key,decode(signature),encoder.encode(payload))) return null;
+    return JSON.parse(new TextDecoder().decode(decode(payload)));
+  } catch {
+    return null;
+  }
+}
+
+const escapeHTML = value => String(value).replace(/[&<>"']/g,char =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+const escapeMarkdown = value => String(value).replace(/[\r\n\u2028\u2029]+/g,' ')
+  .replace(/[&<>"']/g,escapeHTML).replace(/[\\|`*_\[\]()#~!]/g,'\\$&');
+function csvCell(value) {
+  let text = String(value);
+  if (/^[\s\u0000-\u001f]*[=+\-@＝＋－＠]|^[\s]*[\t\r\n]/u.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"','""') + '"';
+}
+
+function renderReport(report, token, format) {
+  const title = 'Client Delivery QC Sign-Off';
+  const details = [
+    ['Project',report.project],['Asset',report.asset],['Preset',report.preset],
+    ['Reviewer',report.reviewer],['Signed at (UTC)',report.date],['Disposition',report.disposition],
+    ['Source',report.source],['Notes',report.notes || '—'],['Profile scope',report.scope],
+    ['Signature scope','ECDSA P-256 seals the report record. The reviewer name is self-attested. The report includes no media-file fingerprint.']
+  ];
+  const columns = ['Check','Actual','Target','Status'];
+  const checks = report.rows.map(row => [row.check,row.actual,row.target,row.status]);
+  const csv = row => row.map(csvCell).join(',');
+  if (format === 'csv') return [
+    [title],...details,[],columns,...checks,[],['Signed record',token]
+  ].map(csv).join('\r\n');
+  if (format === 'md') {
+    const mdRow = row => '| ' + row.map(escapeMarkdown).join(' | ') + ' |';
+    return ['# '+title,'',...details.map(([key,value]) => `**${key}** · ${escapeMarkdown(value)}  `),
+      '',mdRow(columns),'| --- | --- | --- | --- |',...checks.map(mdRow),'','## Signed record','',
+      '```text',token,'```',''].join('\n');
+  }
+  if (format !== 'html') throw new Error('Unknown export format.');
+  const cells = (row,tag) => row.map(value => `<${tag}>${escapeHTML(value)}</${tag}>`).join('');
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>${title}</title><style>body{font:15px system-ui;max-width:980px;margin:2rem auto;padding:0 1rem;color:#151719}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:.45em;text-align:left}
+dd{white-space:pre-wrap;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px}
+@media print{thead{display:table-header-group}tr{break-inside:avoid}body{margin:0}}</style>
+<h1>${title}</h1><dl>${details.map(([key,value]) => `<dt><strong>${escapeHTML(key)}</strong></dt><dd>${escapeHTML(value)}</dd>`).join('')}</dl>
+<table><thead><tr>${cells(columns,'th')}</tr></thead><tbody>${checks.map(row => `<tr>${cells(row,'td')}</tr>`).join('')}</tbody></table>
+<h2>Signed record</h2><pre>${escapeHTML(token)}</pre></html>`;
+}
+
+// web/media.js
+
+const extensions = {
+  image:/\.(avif|bmp|gif|heic|heif|jpeg|jpg|png|svg|webp)$/i,
+  audio:/\.(aac|aif|aiff|flac|m4a|mp3|oga|opus|wav)$/i,
+  video:/\.(avi|m4v|mkv|mov|mp4|mpeg|mpg|ogv|webm)$/i
+};
+
+function waitFor(element, event, signal, ready, begin) {
+  return new Promise((resolve,reject) => {
+    const finish = error => {
+      clearTimeout(timer);
+      element.removeEventListener(event,loaded);
+      element.removeEventListener('error',failed);
+      signal.removeEventListener('abort',aborted);
+      if (error) reject(error);
+      else resolve();
+    };
+    const loaded = () => { if (ready()) finish(); };
+    const failed = () => finish(new Error('The browser could not decode this media. Try a compatible preview export.'));
+    const aborted = () => finish(new DOMException('Inspection canceled','AbortError'));
+    const timer = setTimeout(() => finish(new Error('The browser timed out while opening this file.')),20000);
+    element.addEventListener(event,loaded);
+    element.addEventListener('error',failed);
+    signal.addEventListener('abort',aborted,{once:true});
+    if (signal.aborted) return aborted();
+    begin();
+    loaded();
+  });
+}
+
+async function audioFormat(file) {
+  const header = new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const ascii = String.fromCharCode(...header);
+  if (/^(RIFF|RF64|RIFX)....WAVE/s.test(ascii)) return 'WAV';
+  const mp3Frame = header[0] === 0xff && (header[1]&0xe0) === 0xe0 &&
+    (header[1]&0x18) !== 0x08 && (header[1]&0x06) === 0x02;
+  if (mp3Frame || (ascii.startsWith('ID3') && /\.mp3$/i.test(file.name))) return 'MP3';
+  return 'Other / unconfirmed';
+}
+
+async function inspectFile(file, signal) {
+  const prefix = file.type.split('/')[0];
+  const fromExtension = Object.keys(extensions).find(kind => extensions[kind].test(file.name));
+  const kind = prefix === 'video' && fromExtension === 'audio' ? 'audio' :
+    Object.hasOwn(extensions,prefix) ? prefix : fromExtension;
+  if (!kind) throw new Error('Select a browser-compatible video, image, or audio file.');
+  const element = document.createElement(kind === 'image' ? 'img' : kind);
+  const url = URL.createObjectURL(file);
+  const dispose = () => {
+    if (kind !== 'image') element.pause();
+    element.removeAttribute('src');
+    if (kind !== 'image') element.load();
+    URL.revokeObjectURL(url);
+  };
+  try {
+    if (kind !== 'image') {
+      element.controls = true;
+      element.preload = 'auto';
+      element.playsInline = true;
+    } else element.alt = 'Local delivery frame';
+    await waitFor(element,kind === 'image' ? 'load' : 'loadedmetadata',signal,
+      () => kind === 'image' ? element.naturalWidth > 0 : element.readyState >= 1,() => { element.src = url; });
+    const width = element.videoWidth || element.naturalWidth;
+    const height = element.videoHeight || element.naturalHeight;
+    return {element,dispose,media:{kind,name:file.name,width,height,bytes:file.size,
+      duration:Number.isFinite(element.duration) ? element.duration : undefined,
+      format:kind === 'audio' ? await audioFormat(file) : undefined}};
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}
+
+async function inspectAudio(file, duration, signal) {
+  if (file.size > 512*1024*1024 || (duration && duration > 3600)) {
+    throw new Error('Audio decoding is capped at 512 MiB and 60 minutes to limit browser memory. Analyze a shorter or audio-only reference.');
+  }
+  const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (!Context) throw new Error('Web Audio decoding is unavailable in this browser.');
+  let buffer;
+  const context = new Context({sampleRate:48000});
+  try {
+    const bytes = await file.arrayBuffer();
+    signal.throwIfAborted();
+    buffer = await context.decodeAudioData(bytes);
+    signal.throwIfAborted();
+  } finally {
+    await context.close();
+  }
+  const channels = Array.from({length:buffer.numberOfChannels},(_,i) => buffer.getChannelData(i).slice());
+  buffer = null;
+  return analyzePCM(channels,48000,signal);
+}
+
+function analyzePCM(channels, rate, signal) {
+  const workerCode = `self.onmessage = ({data}) => {
+    try { self.postMessage({result:(${analyzeAudio.toString()})(data.channels,data.rate)}); }
+    catch (error) { self.postMessage({error:error.message}); }
+  };`;
+  const url = URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
+  let worker;
+  try { worker = new Worker(url); }
+  catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+  return new Promise((resolve,reject) => {
+    const finish = (error,result) => {
+      signal.removeEventListener('abort',abort);
+      worker.terminate();
+      URL.revokeObjectURL(url);
+      if (error) reject(error);
+      else resolve(result);
+    };
+    const abort = () => finish(new DOMException('Analysis canceled','AbortError'));
+    if (signal.aborted) return abort();
+    signal.addEventListener('abort',abort,{once:true});
+    worker.onmessage = ({data}) => finish(data.error ? new Error(data.error) : null,data.result);
+    worker.onerror = () => finish(new Error('The audio analysis worker stopped unexpectedly.'));
+    try { worker.postMessage({channels,rate},channels.map(channel => channel.buffer)); }
+    catch (error) { finish(error); }
+  });
+}
+
+// web/demo.js
+function createDemo(preset, variant, stress) {
+  const [width,height] = preset.sizes?.[variant] ?? [1200,450];
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label','Synthetic color bars with a center framing reference');
+  const ctx = canvas.getContext('2d');
+  ctx.scale(width/1000,height/1000);
+  const bars = ['#c5c5be','#c8af3f','#52afae','#4b9a66','#ae695e','#9f3831','#30496d'];
+  bars.forEach((color,index) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(index*1000/bars.length,0,Math.ceil(1000/bars.length),710);
+  });
+  for (let i=0;i<12;i++) {
+    const gray = i*23;
+    ctx.fillStyle = `rgb(${gray},${gray},${gray})`;
+    ctx.fillRect(i*1000/12,710,Math.ceil(1000/12),290);
+  }
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(460,500); ctx.lineTo(540,500);
+  ctx.moveTo(500,460); ctx.lineTo(500,540);
+  ctx.stroke();
+  const duration = preset.id === 'broadcast' ? 30 : 10;
+  const band = preset.rates?.[variant] ?? preset.rates?.[0] ?? [10,10];
+  const amplitude = 10 ** (((preset.loudness?.[0] ?? -18)+3)/20);
+  const rate = 48000;
+  const tone = Float32Array.from({length:rate*duration},(_,i) => {
+    const time = i/rate;
+    if (stress && time >= 2 && time < 3) return 0;
+    return Math.min(1,Math.max(-1,(stress ? 1.3 : amplitude)*Math.sin(2*Math.PI*1000*time)));
+  });
+  const wav = new Uint8Array(44+tone.length*2);
+  const view = new DataView(wav.buffer);
+  for (const [offset,tag] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']]) wav.set([...tag].map(char => char.charCodeAt(0)),offset);
+  view.setUint32(4,wav.length-8,true);
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);
+  view.setUint32(28,rate*2,true);
+  view.setUint16(32,2,true);
+  view.setUint16(34,16,true);
+  view.setUint32(40,wav.length-44,true);
+  tone.forEach((sample,i) => view.setInt16(44+i*2,Math.round(sample*(sample < 0 ? 32768 : 32767)),true));
+  return {canvas,tone,rate,wav,
+    media:{name:`Synthetic ${preset.name}`,kind:preset.audio ? 'audio' : 'video',format:preset.audio ? 'WAV' : undefined,
+      width:preset.audio ? undefined : width,height:preset.audio ? undefined : height,duration,
+      bytes:preset.audio ? wav.length : Math.round((band[0]+band[1])*duration*1e6/16),
+      fps:preset.fps,fpsSource:'synthetic',synthetic:true}};
+}
+
+// web/app.js
+
+const $ = id => document.getElementById(id);
+const make = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
+const preset = () => presets.find(item => item.id === $('preset').value);
+const status = message => { $('status').textContent = message; };
+const overlays = [
+  ['TikTok',[7,10,18,25],'#ffd580',true],
+  ['Reels',[6,14,6,35],'#ffc1aa',true],
+  ['Shorts',[7,10,17,23],'#a6e8ff',true],
+  ['Title safe',[10,10,10,10],'#b9f5cc'],
+  ['Action safe',[5,5,5,5],'#fff']
+];
+
+let media, file, cleanup, scanController, sourceController, currentRows = [], cardRatio = 16/9;
+const guideInputs = overlays.map(([name]) => {
+  const label = make('label','');
+  label.className = 'toggle';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.addEventListener('change',renderGuides);
+  label.append(input,name);
+  $('overlay-controls').append(label);
+  return input;
+});
+
+function renderGuides() {
+  $('guides').replaceChildren();
+  overlays.forEach(([name,[left,top,right,bottom],color,vertical],i) => {
+    const usable = Boolean(media && (media.kind !== 'audio' || media.synthetic) && (!vertical || Math.abs(cardRatio-9/16)<0.001));
+    guideInputs[i].disabled = !usable;
+    if (!usable || !guideInputs[i].checked) return;
+    const guide = make('div','');
+    guide.className = 'guide';
+    guide.style.inset = `${top}% ${right}% ${bottom}% ${left}%`;
+    guide.style.setProperty('--guide',color);
+    guide.append(make('span',name));
+    $('guides').append(guide);
+  });
+}
+
+function fitFrame() {
+  const stage = $('stage');
+  const height = Math.floor(Math.min(stage.clientHeight,stage.clientWidth/cardRatio));
+  $('frame').style.width = Math.floor(height*cardRatio)+'px';
+  $('frame').style.height = height+'px';
+}
+new ResizeObserver(fitFrame).observe($('stage'));
+
+function showPreview(elements,ratio) {
+  cardRatio = ratio;
+  $('preview').replaceChildren(...elements);
+  $('empty').hidden = elements.length > 0;
+  fitFrame();
+  renderGuides();
+}
+
+function render() {
+  const profile = preset();
+  $('fps-field').hidden = !profile.fps || !media || media.synthetic;
+  $('scan').hidden = !file || !media || media.kind === 'image';
+  $('scan').disabled = Boolean(scanController);
+  const fps = Number($('fps').value);
+  const analyzed = profile.fps && media && !media.synthetic && Number.isFinite(fps) && fps > 0
+    ? {...media,fps,fpsSource:'reviewer supplied'} : media;
+  currentRows = analyzed ? validate(analyzed,profile) : [];
+  const body = $('rows');
+  body.replaceChildren();
+  if (!media) {
+    const cell = make('td','Load a source to see delivery checks.');
+    cell.colSpan = 4;
+    const row = body.insertRow();
+    row.append(cell);
+  }
+  for (const row of currentRows) {
+    const tr = body.insertRow();
+    for (const value of [row.check,row.actual,row.target,row.status]) tr.append(make('td',value));
+    tr.lastElementChild.className = row.status;
+  }
+  const counts = ['Pass','Review','Fail'].map(state => `${currentRows.filter(row => row.status === state).length} ${state.toUpperCase()}`);
+  $('summary').textContent = media ? counts.join(' · ') : 'AWAITING INPUT';
+  $('geometry').textContent = media ? [
+    media.width ? `${media.width}×${media.height} · ${aspectLabel(media.width,media.height)}` : media.format || 'AUDIO',
+    Number.isFinite(media.duration) ? `${media.duration.toFixed(2)} s` : '',
+    media.kind !== 'image' && bitrateMbps(media.bytes,media.duration) ? `${bitrateMbps(media.bytes,media.duration).toFixed(2)} Mb/s total` : ''
+  ].filter(Boolean).join(' · ') : 'NO SIGNAL';
+  const audio = media?.audio;
+  $('audio-details').hidden = !audio;
+  if (audio) {
+    const gaps = audio.gaps.map(({start,end}) => `${start.toFixed(2)}–${end.toFixed(2)} s`).join(', ');
+    $('audio-details').textContent = `Samples at or above full scale: ${audio.clippedSamples}. Estimated intersample over: ${audio.intersampleOver ? 'yes' : 'no'}.` +
+      (gaps ? ` Silence gaps: ${gaps}${audio.gapCount > audio.gaps.length ? ' (first 20)' : ''}.` : '');
+  }
+  for (const button of document.querySelectorAll('.exports button')) button.disabled = !media;
+}
+
+function resetSource() {
+  sourceController?.abort();
+  scanController?.abort();
+  scanController = null;
+  cleanup?.();
+  cleanup = null;
+  media = file = null;
+  $('fps').value = '';
+  $('export-status').textContent = 'The signature seals the report record. The reviewer name is self-attested.';
+  showPreview([],16/9);
+  render();
+  sourceController = new AbortController();
+  return sourceController.signal;
+}
+
+async function scan(audioTask) {
+  const controller = new AbortController();
+  scanController = controller;
+  const asset = media;
+  status('Analyzing decoded audio…');
+  render();
+  try {
+    const audio = await audioTask(controller.signal);
+    if (media !== asset || controller.signal.aborted) return;
+    asset.audio = audio;
+    status(`${asset.name} · audio analysis complete`);
+  } catch (error) {
+    if (!controller.signal.aborted && media === asset) {
+      status(`Audio unavailable. ${error.message} Try selecting a browser-decodable audio or video export.`);
+    }
+  } finally {
+    if (scanController === controller) {
+      scanController = null;
+      render();
+    }
+  }
+}
+
+async function loadFile(selected) {
+  if (!selected) return;
+  const signal = resetSource();
+  status(`Opening ${selected.name}…`);
+  try {
+    const result = await inspectFile(selected,signal);
+    if (signal.aborted) return result.dispose();
+    cleanup = result.dispose;
+    file = selected;
+    media = result.media;
+    showPreview([result.element],media.width && media.height ? media.width/media.height : 4);
+    render();
+    status(media.kind === 'image' ? media.name : `${media.name} · audio analysis is available on demand`);
+  } catch (error) {
+    if (!signal.aborted) status(error.message);
+  }
+}
+
+function runDemo() {
+  resetSource();
+  const demo = createDemo(preset(),Number($('variant').value),$('stress').checked);
+  media = demo.media;
+  const url = URL.createObjectURL(new Blob([demo.wav],{type:'audio/wav'}));
+  const playback = document.createElement('audio');
+  playback.controls = true;
+  playback.preload = 'none';
+  playback.src = url;
+  cleanup = () => { playback.pause(); playback.removeAttribute('src'); playback.load(); URL.revokeObjectURL(url); };
+  showPreview([demo.canvas,playback],demo.canvas.width/demo.canvas.height);
+  void scan(signal => analyzePCM([demo.tone],demo.rate,signal));
+}
+
+function refreshPreset() {
+  const profile = preset();
+  $('target-note').textContent = profile.note;
+  $('variant').replaceChildren(...(profile.sizes ?? []).map(([w,h],i) => new Option(`${w} × ${h}`,i)));
+  $('variant-label').hidden = $('variant').hidden = !profile.sizes || profile.sizes.length < 2;
+  if (media?.synthetic) runDemo();
+  else render();
+}
+
+for (const profile of presets) $('preset').add(new Option(profile.name,profile.id));
+$('preset').addEventListener('change',refreshPreset);
+$('variant').addEventListener('change',() => { if (media?.synthetic) runDemo(); });
+$('demo').addEventListener('click',runDemo);
+$('fps').addEventListener('input',render);
+$('scan').addEventListener('click',() => {
+  const selected = file;
+  const duration = media.duration;
+  void scan(signal => inspectAudio(selected,duration,signal));
+});
+$('file').addEventListener('change',event => {
+  void loadFile(event.target.files[0]);
+  event.target.value = '';
+});
+window.addEventListener('dragover',event => { if ([...event.dataTransfer.types].includes('Files')) event.preventDefault(); });
+window.addEventListener('drop',event => {
+  if (!event.dataTransfer.files.length) return;
+  event.preventDefault();
+  $('drop').classList.remove('active');
+  void loadFile(event.dataTransfer.files[0]);
+});
+$('drop').addEventListener('dragenter',() => $('drop').classList.add('active'));
+$('drop').addEventListener('dragleave',event => { if (!$('drop').contains(event.relatedTarget)) $('drop').classList.remove('active'); });
+
+$('signoff').addEventListener('submit',async event => {
+  event.preventDefault();
+  if (!media) return;
+  const project = $('project').value.trim(), reviewer = $('reviewer').value.trim();
+  if (!project || !reviewer) {
+    $('export-status').textContent = 'Enter a project and reviewer name.';
+    return;
+  }
+  const disposition = $('disposition').value;
+  if (disposition === 'Approved for delivery' && (media.synthetic || currentRows.some(row => row.status === 'Fail'))) {
+    $('export-status').textContent = 'Approval requires a real asset with no failed checks. Select another disposition to export this result.';
+    return;
+  }
+  const report = {version:'1.0.0',project,reviewer,disposition,asset:media.name,
+    preset:preset().name,scope:preset().note,date:new Date().toISOString(),
+    source:media.synthetic ? 'Synthetic test · simulated delivery metadata' : 'Local browser inspection',
+    notes:$('notes').value.trim(),rows:[...currentRows]};
+  const format = event.submitter?.value || 'html';
+  try {
+    const token = await signReport(report);
+    const type = {html:'text/html',md:'text/markdown',csv:'text/csv'}[format];
+    const url = URL.createObjectURL(new Blob([renderReport(report,token,format)],{type:type+';charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `MediaSpecQC-signoff.${format}`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url),30000);
+    $('export-status').textContent = `Signed ${format.toUpperCase()} report downloaded.`;
+  } catch (error) {
+    $('export-status').textContent = error.message;
+  }
+});
+
+$('verify').addEventListener('click',async () => {
+  const decoded = await verifyReport($('token').value);
+  $('verification-result').textContent = decoded
+    ? 'Signature valid for this record and the included key.\n'+JSON.stringify(decoded,null,2)
+    : 'The signed record is invalid or verification is unavailable in this context.';
+});
+refreshPreset();
+renderGuides();
+</script>
+</body>
+</html>

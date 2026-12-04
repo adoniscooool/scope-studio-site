@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-8/qe42/MPVMu3iIphWiLaEmBcwUfkjViOlFwJVGkWu8='; style-src 'sha256-fMNNqtU6ejq/U9tt7TjgHHUHAMOGXVeN3aH93XYB5gM='; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>SubAudit Local — Subscription Audit Workbench</title>
+<style>
+:root{color-scheme:light;--ink:#18241e;--green:#164e39;--mint:#dcefe1;--muted:#475951;--line:#cbd5cc;--paper:#f6f7ef;--white:#fff;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+.frame{width:min(1120px,calc(100% - 48px));margin-inline:auto}
+.mast{border-bottom:1px solid var(--line)}
+.mast-inner,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast-inner{min-height:68px}
+.brand{font-size:1.35rem;font-weight:800;letter-spacing:-.055em;text-decoration:none;color:inherit}
+.brand span,.intro h1 span{color:var(--green)}
+.privacy{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700}
+.privacy i{width:8px;height:8px;background:#347752;border-radius:100%}
+.intro{padding:48px 0 35px}
+.eyebrow{font:700 .72rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.09em;color:var(--green);margin:0}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(2.65rem,8vw,6.2rem);line-height:.94;letter-spacing:-.075em;margin:13px 0 20px}
+h2{font-size:clamp(1.3rem,3vw,1.9rem);letter-spacing:-.045em;margin:0}
+.lead{max-width:525px;color:var(--muted);font-size:1.07rem;line-height:1.55;margin-bottom:0}
+.workbench,#results{border:1px solid var(--line);background:var(--white);padding:clamp(16px,3vw,27px);margin-bottom:24px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:18px}
+.import-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+label{display:block;font-weight:700;font-size:.86rem;margin-bottom:7px}
+textarea,input,select,button{font:inherit;color:inherit}
+textarea,input:not([type=file]),select{border:1px solid #87968a;background:var(--white);border-radius:3px;padding:9px;width:100%;min-width:0}
+textarea{min-height:119px;resize:vertical;font: .86rem/1.5 ui-monospace,monospace}
+input[type=file]{display:block;max-width:100%;margin-bottom:18px;font-size:.9rem}
+input::file-selector-button,button{padding:9px 12px;font-size:.85rem;font-weight:700;border:1px solid #87968a;background:var(--white);border-radius:3px;cursor:pointer}
+button:hover,input::file-selector-button:hover{background:var(--mint)}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#24694e}
+button.primary span{margin-left:8px}
+:focus-visible{outline:3px solid #288357;outline-offset:3px}
+.demo,.actions,.report-actions,.row-actions{display:flex;gap:8px;align-items:center}
+.actions,.report-actions,.row-actions{flex-wrap:wrap}
+.demo button{white-space:nowrap}
+details{margin:14px 0;color:var(--muted)}
+summary{cursor:pointer;font-size:.86rem;font-weight:700;width:fit-content}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-top:12px}
+.settings select,.settings input{margin-top:5px}
+#status{padding:10px 12px;margin:12px 0 0;background:var(--paper);font-size:.85rem;line-height:1.5}
+#status.error{color:#8d2315;background:#fff1e9}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--mint);padding:13px;line-height:1.45}
+.card strong{font-size:1.38rem;display:block;letter-spacing:-.04em}
+.card span{font-size:.84rem;color:var(--muted)}
+.muted{font-size:.85rem;color:var(--muted);margin:12px 0}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 8px}
+th{font-size:.75rem;color:var(--muted)}
+td{min-width:100px;overflow-wrap:anywhere}
+td small{display:block;color:var(--muted);margin-top:5px}
+.flag{display:block;color:#71391a;margin-bottom:4px}
+footer{padding:0 0 24px;font-size:.78rem;color:var(--muted)}
+dialog{width:min(620px,calc(100% - 30px));border:1px solid var(--line);padding:20px;color:var(--ink)}
+dialog::backdrop{background:#18241e99}
+dialog textarea{min-height:265px;margin-bottom:8px}
+#copy-status{margin:8px 0 0;font-size:.86rem}
+@media(max-width:620px){.frame{width:calc(100% - 28px)}.import-grid{grid-template-columns:1fr}.intro{padding-top:33px}}
+@media print{.mast,.intro,.workbench,.report-actions,.row-actions,footer,dialog,thead th:last-child,tbody td:last-child{display:none!important}body,#results{background:white}main.frame{width:100%}#results{border:0;padding:0}.table-wrap{overflow:visible}tr{break-inside:avoid}th,td{min-width:0;padding:5px;font-size:9pt}}
+
+</style>
+</head>
+<body>
+<header class="mast"><div class="frame mast-inner"><a class="brand" href="#top">SubAudit<span> Local</span></a><span class="privacy"><i></i> Offline workbench</span></div></header>
+<main id="top" class="frame">
+<section class="intro">
+  <p class="eyebrow">PERSONAL FINANCE / SUBSCRIPTION AUDIT</p>
+  <h1>See what keeps<br>charging you<span>.</span></h1>
+  <p class="lead">Import a statement to find recurring charges, spot price increases, and estimate monthly spend. Your statement stays on this device.</p>
+</section>
+<section class="workbench" aria-labelledby="import-heading">
+  <div class="section-head"><h2 id="import-heading">Import a statement</h2><span class="eyebrow">CSV / TSV</span></div>
+  <div class="import-grid">
+    <div><label for="statement">Paste statement data</label><textarea id="statement" spellcheck="false" autocomplete="off" placeholder="Date,Description,Amount"></textarea></div>
+    <div class="file-panel"><label for="file">Open a local file</label><input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+      <label for="demo">Try a sample statement</label>
+      <div class="demo"><select id="demo"><option value="us-checking">US checking</option><option value="us-credit">US credit card</option><option value="eu-current">EU current account</option><option value="cn-wallet">China wallet</option></select><button id="load-demo" type="button">Run demo</button></div>
+    </div>
+  </div>
+  <details><summary>Import settings</summary>
+    <div class="settings">
+      <label>Date order<select id="date-order"><option value="auto">Auto</option><option value="MDY">Month / day / year</option><option value="DMY">Day / month / year</option></select></label>
+      <label>Charge sign<select id="charge-sign"><option value="auto">Auto</option><option value="negative">Negative charges</option><option value="positive">Positive charges</option></select></label>
+      <label>Decimal separator<select id="decimal"><option value="auto">Auto</option><option value=".">Period</option><option value=",">Comma</option></select></label>
+      <label>Fallback currency code<input id="currency" maxlength="3" placeholder="e.g. USD" spellcheck="false"></label>
+    </div>
+  </details>
+  <div class="actions"><button class="primary" id="run" type="button">Audit statement <span aria-hidden="true">↗</span></button><button id="clear" type="button">Clear</button></div>
+  <p id="status" role="status" hidden></p>
+</section>
+<section id="results" aria-labelledby="results-heading" hidden>
+  <div class="section-head"><h2 id="results-heading" tabindex="-1">Subscription audit</h2><span class="eyebrow" id="through"></span></div>
+  <div id="totals" class="totals"></div>
+  <div class="report-actions"><button id="csv" type="button">Export CSV</button><button id="md" type="button">Export Markdown</button><button id="html" type="button">Download printable HTML</button><button id="print" type="button">Print audit</button></div>
+  <p class="muted">Estimates exclude overdue patterns and count one cadence per merchant and currency. Confirm duplicates and review which subscriptions you still use.</p>
+  <div id="table-wrap" class="table-wrap" tabindex="0" role="region" aria-label="Recurring charge results"></div>
+</section>
+</main>
+<footer class="frame"><span>SubAudit Local / v1.0.0</span><span>No account · No uploads · No tracking</span></footer>
+<dialog id="draft"><div class="section-head"><h2 id="draft-title">Email draft</h2><button id="close-draft" type="button">Close</button></div><label for="draft-text">Edit before sending</label><textarea id="draft-text" spellcheck="false"></textarea><div class="actions"><button id="copy" class="primary" type="button">Copy draft</button><button id="download-draft" type="button">Download text</button></div><p id="copy-status" role="status"></p></dialog>
+<script>
+'use strict';
+(() => {
+const DEMOS = {"us-checking":"Date,Description,Amount,Currency\n07/03/2025,\"HARBOR MARKET, BROOKLYN\",-54.22,USD\n07/08/2025,PAYPAL * FRAMEVAULT,-14.00,USD\n07/17/2025,POS* MAPLE MOBILE,-32.00,USD\n07/25/2025,ACH CLIENT PAYMENT,1850.00,USD\n08/08/2025,PAYPAL * FRAMEVAULT,-14.00,USD\n08/17/2025,POS* MAPLE MOBILE,-32.00,USD\n08/18/2025,POS* MAPLE MOBILE,-32.00,USD\n08/20/2025,SQ * CEDAR COFFEE STORE #204,-7.80,USD\n09/08/2025,PAYPAL * FRAMEVAULT,-16.00,USD\n09/17/2025,POS* MAPLE MOBILE,-32.00,USD\n09/20/2025,ATM WITHDRAWAL #018,-100.00,USD\n10/08/2025,PAYPAL * FRAMEVAULT,-16.00,USD\n10/17/2025,POS* MAPLE MOBILE,-32.00,USD\n10/25/2025,INTEREST PAYMENT,0.82,USD\n","us-credit":"Transaction Date,Merchant Name,Amount,Transaction Type,Currency\n01/05/2024,INKHOUSE DESIGN CLUB,99.00,Purchase,USD\n01/05/2025,INKHOUSE DESIGN CLUB,109.00,Purchase,USD\n01/06/2025,LANTERN NEWS,4.50,Purchase,USD\n01/13/2025,LANTERN NEWS,4.50,Purchase,USD\n01/20/2025,LANTERN NEWS,4.50,Purchase,USD\n01/22/2025,STUDIO INDEX,29.00,Purchase,USD\n01/27/2025,LANTERN NEWS,4.50,Purchase,USD\n02/14/2025,EVERGREEN SUPPLY,88.19,Purchase,USD\n03/05/2025,EVERGREEN SUPPLY,88.19,Refund,USD\n04/22/2025,STUDIO INDEX,29.00,Purchase,USD\n07/22/2025,STUDIO INDEX,29.00,Purchase,USD\n07/24/2025,RAILWAY TICKET,45.00,Purchase,USD\n","eu-current":"Buchungstag;Verwendungszweck;Soll;Haben;Währung\n02.01.2025;KLANG ARCHIV;7,90;;EUR\n11.01.2025;STADTBÄCKEREI FILIALE;15,62;;EUR\n28.01.2025;HONORAR;;1.200,00;EUR\n02.02.2025;KLANG ARCHIV;7,90;;EUR\n15.02.2025;DATENWERK BACKUP;29,00;;EUR\n02.03.2025;KLANG ARCHIV;8,90;;EUR\n02.04.2025;KLANG ARCHIV;8,90;;EUR\n15.05.2025;DATENWERK BACKUP;29,00;;EUR\n16.05.2025;VERKEHRSVERBUND;18,75;;EUR\n","cn-wallet":"交易时间,交易对方,商品说明,收/支,金额(元),币种\n2025-06-01 08:30:12,纸间笔记,月度会员,支出,¥18.00,CNY\n2025-06-05 13:20:00,栖云存储,季度会员,支出,¥49.00,CNY\n2025-06-17 18:45:00,南桥书店,图书,支出,¥76.00,CNY\n2025-07-01 08:30:22,纸间笔记,月度会员,支出,¥18.00,CNY\n2025-07-07 10:00:00,南桥书店,退货,收入,¥76.00,CNY\n2025-08-01 08:30:01,纸间笔记,月度会员,支出,¥20.00,CNY\n2025-09-01 08:30:02,纸间笔记,月度会员,支出,¥20.00,CNY\n2025-09-05 13:20:12,栖云存储,季度会员,支出,¥49.00,CNY\n2025-09-20 14:10:00,西街杂货铺,生活用品,支出,¥62.80,CNY\n"};
+const aliases = {
+  date: 'date|transaction date|posting date|post date|posted date|booking date|value date|trans date|transaction time|交易日期|交易时间|记账日期|入账日期|日期|datum|buchungstag|buchungsdatum|date opération|date de transaction|fecha|data',
+  merchant: 'merchant|merchant name|description|transaction description|payee|name|details|transaction details|memo|narrative|particulars|交易对方|商户名称|商户|对方户名|商品说明|交易描述|交易摘要|摘要|描述|verwendungszweck|beschreibung|buchungstext|libellé|libellé opération|concepto|descrizione',
+  amount: 'amount|transaction amount|total|sum|金额|交易金额|金额 元|交易金额 元|金额元|交易金额元|betrag|montant|importe|importo',
+  debit: 'debit|debit amount|withdrawal|withdrawals|money out|支出|支出金额|借方金额|soll|débit|cargo',
+  credit: 'credit|credit amount|deposit|deposits|money in|收入|收入金额|贷方金额|haben|crédit|abono',
+  direction: 'type|transaction type|direction|debit credit|credit debit|dr cr|收支|收 支|收支类型|交易类型|借贷标志',
+  currency: 'currency|currency code|币种|货币|währung|devise|moneda|valuta'
+};
+
+function heading(value) {
+  return value.normalize('NFKC').toLowerCase().trim().replace(/[_/-]+/g, ' ')
+    .replace(/[()（）]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function readDelimited(input, delimiter) {
+  const rows = [];
+  let row = [], field = '', quoted = false, closed = false;
+  for (let index = 0; index < input.length; index++) {
+    const char = input[index];
+    if (quoted) {
+      if (char === '"' && input[index + 1] === '"') { field += '"'; index++; }
+      else if (char === '"') { quoted = false; closed = true; }
+      else field += char;
+    } else if (char === delimiter || char === '\r' || char === '\n') {
+      row.push(field);
+      field = '';
+      closed = false;
+      if (char !== delimiter) {
+        rows.push(row);
+        row = [];
+        if (char === '\r' && input[index + 1] === '\n') index++;
+      }
+    } else if (closed) {
+      if (!/\s/.test(char)) throw new Error('Unexpected text after a quoted field.');
+    } else if (char === '"' && !field.trim()) {
+      field = '';
+      quoted = true;
+    } else field += char;
+  }
+  if (quoted) throw new Error('A quoted field was left open.');
+  if (row.length || field || closed) rows.push([...row, field]);
+  return rows;
+}
+
+function columns(row) {
+  const normalized = row.map(value => heading(value).replace(/ (?:usd|eur|cny|rmb|gbp|cad|aud|chf|hkd|jpy|inr|aed|nzd|sgd|sek|nok|dkk|pln|€|£|¥|\$)$/, ''));
+  return Object.fromEntries(Object.entries(aliases).map(([key, names]) => {
+    const options = names.split('|');
+    return [key, options.map(name => normalized.indexOf(name)).find(index => index >= 0) ?? -1];
+  }));
+}
+
+function parseDate(value, order = 'MDY') {
+  const raw = value.trim().normalize('NFKC');
+  const match = raw.match(/^(\d{1,4})[-/.年](\d{1,2})[-/.月](\d{1,4})(?:日)?(?=$|[T\s])/);
+  if (!match) return null;
+  const [, first, second, third] = match;
+  let year, month, day;
+  if (first.length === 4) [year, month, day] = [first, second, third].map(Number);
+  else {
+    year = Number(third) + (third.length === 2 ? 2000 : 0);
+    [month, day] = (order === 'DMY' ? [second, first] : [first, second]).map(Number);
+  }
+  if (year < 1900 || year > 2199) return null;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date.toISOString().slice(0, 10) : null;
+}
+
+const currencyTokens = /US\$|HK\$|CA\$|AU\$|RMB|人民币|美元|欧元|港币|英镑|USD|EUR|CNY|HKD|JPY|GBP|CAD|AUD|CHF|INR|AED|NZD|SGD|SEK|NOK|DKK|PLN|[€£¥$₹元]/gi;
+const mappedCurrency = { 'US$':'USD','HK$':'HKD','CA$':'CAD','AU$':'AUD', RMB:'CNY', 人民币:'CNY', 美元:'USD', 欧元:'EUR', 港币:'HKD', 英镑:'GBP', '€':'EUR', '£':'GBP', '₹':'INR', 元:'CNY' };
+function currencyOf(value, fallback) {
+  const raw = value.normalize('NFKC').trim().toUpperCase();
+  if (/^[A-Z]{3}$/.test(raw)) return mappedCurrency[raw] ?? raw;
+  const token = raw.match(currencyTokens)?.[0];
+  return mappedCurrency[token] ?? (/^[A-Z]{3}$/.test(token ?? '') ? token : fallback);
+}
+
+function parseAmount(value, decimal = 'auto') {
+  let raw = value.normalize('NFKC').trim().replace(/−/g, '-');
+  const negative = /^\(.*\)$/.test(raw) || /-|\bCR$/i.test(raw);
+  raw = raw.replace(/\b(?:CR|DR)$/i, '').replace(currencyTokens, '').replace(/[\s'’]/g, '')
+    .replace(/^\((.*)\)$/, '$1').replace(/^[+-]|-$/g, '');
+  if (!/^\d[\d.,]*$/.test(raw)) return null;
+  let point = decimal;
+  if (point === 'auto') {
+    const separator = raw.lastIndexOf('.') > raw.lastIndexOf(',') ? '.' : ',';
+    const last = raw.lastIndexOf(separator);
+    point = last >= 0 && (raw.slice(last + 1).length <= 2 || (raw.includes('.') && raw.includes(','))) ? separator : '';
+  }
+  const grouping = point === ',' ? '.' : ',';
+  const pieces = point ? raw.split(point) : [raw];
+  if (pieces.length > 2 || (pieces.length === 2 && !/^\d+$/.test(pieces[1]))) return null;
+  const integer = pieces[0];
+  const groupSymbol = point ? grouping : integer.includes('.') ? '.' : ',';
+  if (integer.includes(groupSymbol)) {
+    const groups = integer.split(groupSymbol);
+    if (!/^\d{1,3}$/.test(groups[0]) || groups.slice(1).some(group => !/^\d{3}$/.test(group))) return null;
+  }
+  const numeric = Number(integer.split(groupSymbol).join('') + (pieces.length === 2 ? '.' + pieces[1] : ''));
+  return Number.isFinite(numeric) && numeric <= Number.MAX_SAFE_INTEGER / 100 ? (negative ? -numeric : numeric) : null;
+}
+
+function detectOrder(rows, column, headers, delimiter) {
+  for (const row of rows) {
+    const match = row[column]?.trim().match(/^(\d{1,2})[./-](\d{1,2})[./-]\d{2,4}/);
+    if (match && Number(match[1]) > 12) return 'DMY';
+    if (match && Number(match[2]) > 12) return 'MDY';
+  }
+  return delimiter === ';' || /datum|buchung|libellé|fecha|montant/i.test(headers.join(' ')) ? 'DMY' : 'MDY';
+}
+
+const creditWords = /^(?:credit|cr|c|refund|deposit|income|收入|退款|贷|贷方|haben|crédit|abono)$/i;
+const debitWords = /^(?:debit|dr|d|purchase|sale|withdrawal|expense|支出|消费|借|借方|soll|débit|cargo)$/i;
+
+function parseStatement(input, options = {}) {
+  const source = input.replace(/^\uFEFF/, '');
+  let selected;
+  for (const delimiter of [',', '\t', ';', '|']) {
+    let rows;
+    try { rows = readDelimited(source, delimiter); }
+    catch { continue; }
+    const index = rows.findIndex(row => {
+      const map = columns(row);
+      return map.date >= 0 && map.merchant >= 0 && (map.amount >= 0 || map.debit >= 0);
+    });
+    if (index >= 0 && (!selected || index < selected.index)) selected = { rows, index, delimiter };
+  }
+  if (!selected) throw new Error('Could not read the statement. Check for a header with Date, Merchant or Description, and Amount or Debit, and make sure quoted fields are closed.');
+  const { rows, index, delimiter } = selected;
+  const map = columns(rows[index]);
+  const records = rows.slice(index + 1).filter(row => row.some(value => value.trim()));
+  const dateOrder = options.dateOrder && options.dateOrder !== 'auto' ? options.dateOrder : detectOrder(records, map.date, rows[index], delimiter);
+  const fallback = (options.currency || 'XXX').toUpperCase();
+  const amountHeading = rows[index][map.amount >= 0 ? map.amount : map.debit];
+  const headerCurrency = currencyOf(amountHeading, fallback);
+  const decimal = options.decimal || 'auto';
+  const get = (row, key) => row[map[key]]?.trim() ?? '';
+  const candidate = records.map(row => {
+    const raw = get(row, 'amount');
+    return { date: parseDate(get(row, 'date'), dateOrder), description: get(row, 'merchant'), raw,
+      amount: parseAmount(raw, decimal), debit: parseAmount(get(row, 'debit'), decimal),
+      credit: parseAmount(get(row, 'credit'), decimal), direction: get(row, 'direction'),
+      currency: currencyOf(get(row, 'currency'), currencyOf(raw || get(row, 'debit'), headerCurrency)) };
+  });
+  const chargeSign = options.chargeSign === 'positive' || options.chargeSign === 'negative' ? options.chargeSign :
+    candidate.some(row => row.date && row.description && row.amount < 0 && !creditWords.test(row.direction)) ? 'negative' : 'positive';
+  const transactions = [];
+  let skipped = 0, excluded = 0;
+  for (const row of candidate) {
+    if (!row.date || !row.description || (row.amount === null && row.debit === null && row.credit === null)) {
+      skipped++;
+      continue;
+    }
+    let charge;
+    if (map.debit >= 0) charge = Math.abs(row.debit || 0);
+    else if (creditWords.test(row.direction) || /\bCR$/i.test(row.raw)) charge = 0;
+    else if (debitWords.test(row.direction) || /\bDR$/i.test(row.raw)) charge = Math.abs(row.amount);
+    else charge = chargeSign === 'negative' ? -row.amount : row.amount;
+    if (!(charge > 0)) { excluded++; continue; }
+    transactions.push({ date: row.date, description: row.description, amount: charge, currency: row.currency });
+  }
+  const dates = candidate.filter(row => row.date && row.description && (row.amount !== null || row.debit !== null || row.credit !== null)).map(row => row.date).sort();
+  return { transactions, skipped, excluded, dateOrder, chargeSign, through: dates.at(-1) ?? null };
+}
+
+const dayMs = 86_400_000;
+const cadences = [
+  { name: 'Weekly', days: 7, tolerance: 2, minimum: 3, yearly: 52 },
+  { name: 'Monthly', months: 1, tolerance: 5, minimum: 3, yearly: 12 },
+  { name: 'Quarterly', months: 3, tolerance: 8, minimum: 2, yearly: 4 },
+  { name: 'Annual', months: 12, tolerance: 15, minimum: 2, yearly: 1 }
+];
+
+function normalizeMerchant(description) {
+  return description.normalize('NFKC').toUpperCase().trim()
+    .replace(/^(?:(?:POS(?: DEBIT| PURCHASE)?|PURCHASE|DEBIT CARD PURCHASE|CARD PURCHASE|SQ|SQUARE|PAYPAL|PP|TST|STRIPE)\s*[*:–-]\s*|POS\s+)+/, '')
+    .replace(/\b(?:STORE|LOCATION|TERMINAL|BRANCH)\s*#?\s*\d+\b/g, ' ')
+    .replace(/#\s*\d+\b/g, ' ')
+    .replace(/\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}(?:[-/.]\d{2,4})?)\b/g, ' ')
+    .replace(/(?:\s+\d{4,}|\s+(?:REF|AUTH|TXN)\s*[:#]?\s*[A-Z0-9-]+)\s*$/, '')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+}
+
+const timestamp = date => Date.parse(date + 'T00:00:00Z');
+function nextDate(time, cadence) {
+  if (cadence.days) return time + cadence.days * dayMs;
+  const date = new Date(time);
+  const year = date.getUTCFullYear(), month = date.getUTCMonth() + cadence.months;
+  const end = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Date.UTC(year, month, Math.min(date.getUTCDate(), end));
+}
+
+function bestSeries(rows, cadence) {
+  const paths = [];
+  let best = null;
+  let first = 0;
+  for (const [index, row] of rows.entries()) {
+    const time = timestamp(row.date);
+    const tolerance = cadence.tolerance * dayMs;
+    while (first < index && nextDate(timestamp(rows[first].date), cadence) < time - tolerance) first++;
+    let path = { row, prev: null, count: 1, penalty: 0 };
+    for (let previous = first; previous < index; previous++) {
+      const expected = nextDate(timestamp(rows[previous].date), cadence);
+      if (expected > time + tolerance) break;
+      const prev = paths[previous];
+      const penalty = prev.penalty + Math.abs(time - expected) / dayMs +
+        Math.abs(Math.log(row.amount / prev.row.amount)) * 3;
+      if (prev.count + 1 > path.count || (prev.count + 1 === path.count && penalty < path.penalty)) {
+        path = { row, prev, count: prev.count + 1, penalty };
+      }
+    }
+    paths.push(path);
+    if (!best || path.count > best.count || (path.count === best.count &&
+      (path.row.date > best.row.date || (path.row.date === best.row.date && path.penalty < best.penalty)))) best = path;
+  }
+  if (!best || best.count < cadence.minimum) return null;
+  const series = [];
+  for (let path = best; path; path = path.prev) series.unshift(path.row);
+  return { cadence, series, penalty: best.penalty };
+}
+
+function auditSubscriptions(transactions, { through } = {}) {
+  const groups = new Map();
+  for (const row of transactions) {
+    const merchant = normalizeMerchant(row.description);
+    if (!merchant) continue;
+    const key = JSON.stringify([row.currency, merchant]);
+    if (!groups.has(key)) groups.set(key, { merchant, currency: row.currency, rows: [] });
+    groups.get(key).rows.push(row);
+  }
+  const end = through || transactions.reduce((latest, row) => row.date > latest ? row.date : latest, '');
+  const subscriptions = [];
+  for (const { merchant, currency, rows } of groups.values()) {
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    const candidates = cadences.map(cadence => bestSeries(rows, cadence)).filter(Boolean)
+      .sort((a, b) => b.series.length - a.series.length || b.series.at(-1).date.localeCompare(a.series.at(-1).date) || a.penalty - b.penalty);
+    if (!candidates.length) continue;
+    const { cadence, series } = candidates[0];
+    const latest = series.at(-1);
+    const expected = nextDate(timestamp(latest.date), cadence);
+    const overdue = timestamp(end) > expected + Math.max(3, cadence.tolerance * 2) * dayMs;
+    const hikes = series.slice(1).flatMap((row, index) => {
+      const previous = series[index].amount;
+      const percent = (row.amount - previous) / previous * 100;
+      return percent > 5 + 1e-9 ? [{ date: row.date, from: previous, to: row.amount, percent }] : [];
+    });
+    const matched = new Set(series);
+    const extra = rows.filter(row => !matched.has(row));
+    const matchedDays = new Set(series.map(row => timestamp(row.date)));
+    const nearby = extra.filter(row => {
+      const time = timestamp(row.date);
+      return [-2, -1, 0, 1, 2].some(offset => matchedDays.has(time + offset * dayMs));
+    });
+    const parallel = bestSeries(extra, cadence);
+    const yearly = latest.amount * cadence.yearly;
+    subscriptions.push({ merchant, currency, cadence: cadence.name, lastDate: latest.date, amount: latest.amount,
+      nextDate: new Date(expected).toISOString().slice(0, 10), count: series.length,
+      monthly: yearly / 12, yearly, overdue, hikes, duplicateCount: nearby.length,
+      parallelCount: parallel?.series.length ?? 0 });
+  }
+  subscriptions.sort((a, b) => a.currency.localeCompare(b.currency) || Number(a.overdue) - Number(b.overdue) || b.yearly - a.yearly || a.merchant.localeCompare(b.merchant));
+  const totals = Object.create(null);
+  for (const item of subscriptions) {
+    totals[item.currency] ??= { monthly: 0, yearly: 0, overdue: 0 };
+    if (item.overdue) totals[item.currency].overdue++;
+    else {
+      totals[item.currency].monthly += item.monthly;
+      totals[item.currency].yearly += item.yearly;
+    }
+  }
+  return { through: end || null, subscriptions, totals };
+}
+
+function flags(item) {
+  return [
+    item.hikes.length ? 'Price increase' : '',
+    item.duplicateCount || item.parallelCount ? 'Possible duplicate' : '',
+    item.overdue ? 'Overdue / possible inactive subscription' : 'Check if still used'
+  ].filter(Boolean);
+}
+
+
+function money(amount, currency) {
+  const value = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+  return currency === 'XXX' ? value : currency + ' ' + value;
+}
+
+function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[\s\uFEFF\u200B\u00A0\x00-\x1f]*[=+@\-＝＋＠－]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[char]));
+const escapeMd = value => escapeHtml(value).replace(/[\\|`*_\[\]~]/g, char => '\\' + char).replace(/[\r\n]+/g, ' ');
+const headings = ['Merchant', 'Currency', 'Cadence', 'Last charge date', 'Last charge', 'Next expected', 'Matches', 'Monthly estimate', 'Annual estimate', 'Review flags', 'Price history'];
+
+function reportRows(audit) {
+  return audit.subscriptions.map(item => [item.merchant, item.currency, item.cadence, item.lastDate, item.amount.toFixed(2),
+    item.nextDate, item.count, item.monthly.toFixed(2), item.yearly.toFixed(2), flags(item).join(' / '),
+    item.hikes.map(hike => `${hike.date} ${hike.from.toFixed(2)} to ${hike.to.toFixed(2)} (+${hike.percent.toFixed(1)}%)`).join('; ')]);
+}
+const note = 'Burn estimates exclude overdue patterns and count one cadence per merchant and currency. Review flagged charges and confirm usage before acting.';
+function exportReport(audit, format) {
+  const rows = reportRows(audit);
+  const totals = Object.entries(audit.totals).map(([currency, total]) =>
+    `${currency === 'XXX' ? 'Unspecified currency' : currency} · ${money(total.monthly, currency)} monthly · ${money(total.yearly, currency)} yearly · ${total.overdue} overdue`);
+  if (format === 'csv') return '\uFEFF' + [headings, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  if (format === 'md') {
+    const line = row => '| ' + row.map(escapeMd).join(' | ') + ' |';
+    return ['# Subscription Audit', '', `Statement through ${audit.through ?? 'unknown'}`, '', ...totals.map(total => '- ' + total),
+      '', note, '', line(headings), line(headings.map(() => '---')), ...rows.map(line), ''].join('\n');
+  }
+  if (format !== 'html') throw new Error('Unsupported report format.');
+  const cells = (row, tag) => row.map(cell => `<${tag}>${escapeHtml(cell)}</${tag}>`).join('');
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Subscription Audit</title><style>body{font:14px system-ui;margin:2rem;color:#161c18}table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{padding:.45rem;text-align:left;border-bottom:1px solid #bbb;overflow-wrap:anywhere}thead{display:table-header-group}@media print{@page{size:landscape;margin:12mm}body{margin:0}tr{break-inside:avoid}} </style><h1>Subscription Audit</h1><p>Statement through ${escapeHtml(audit.through ?? 'unknown')}</p>${totals.map(total => `<p>${escapeHtml(total)}</p>`).join('')}<p>${note}</p><table><thead><tr>${cells(headings,'th')}</tr></thead><tbody>${rows.map(row => `<tr>${cells(row,'td')}</tr>`).join('')}</tbody></table></html>`;
+}
+
+function emailDraft(item, action) {
+  const charge = `${money(item.amount, item.currency)} on ${item.lastDate}`;
+  const greeting = `Hello ${item.merchant} support,\n\n`;
+  const closing = '\n\nAccount email: [your account email]\nReference: [invoice or transaction reference, if available]\n\nThank you,\n[your name]';
+  if (action === 'cancel') return `Subject: Please cancel my subscription\n\n${greeting}Please cancel my subscription and stop future renewals. My most recent charge was ${charge}. Please confirm the cancellation and effective date in writing.${closing}`;
+  if (action === 'refund') return `Subject: Please review my refund request\n\n${greeting}Could you review the charge of ${charge} for a refund to my original payment method? My reason is [briefly explain what happened]. Please confirm the outcome and expected timing. If you need more information, please tell me what to provide.${closing}`;
+  throw new Error('Unsupported email action.');
+}
+
+
+const byId = id => document.getElementById(id);
+const statement = byId('statement');
+const results = byId('results');
+const status = byId('status');
+const draft = byId('draft');
+const draftText = byId('draft-text');
+let audit;
+let revision = 0;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function message(text, error = false) {
+  status.textContent = text;
+  status.className = error ? 'error' : '';
+  status.hidden = !text;
+}
+
+function resetResults() {
+  audit = undefined;
+  results.hidden = true;
+  byId('table-wrap').replaceChildren();
+  byId('totals').replaceChildren();
+  byId('through').textContent = '';
+  draftText.value = '';
+  message('');
+}
+
+function download(name, content, type) {
+  const href = URL.createObjectURL(new Blob([content], { type }));
+  const link = element('a');
+  link.href = href;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 2000);
+}
+
+function actionButton(label, handler) {
+  const button = element('button', label);
+  button.type = 'button';
+  button.addEventListener('click', handler);
+  return button;
+}
+
+function showDraft(item, action) {
+  byId('draft-title').textContent = action === 'cancel' ? 'Cancellation request' : 'Refund request';
+  draftText.value = emailDraft(item, action);
+  byId('copy-status').textContent = '';
+  draft.showModal();
+}
+
+function renderTable() {
+  const container = byId('table-wrap');
+  container.replaceChildren();
+  if (!audit.subscriptions.length) {
+    container.append(element('p', 'No recurring patterns matched. A longer statement history may reveal more.', 'muted'));
+    return;
+  }
+  const table = element('table');
+  const header = table.createTHead().insertRow();
+  for (const heading of ['Merchant', 'Cadence', 'Latest charge', 'Estimated burn', 'Review', 'Draft email']) {
+    const cell = element('th', heading);
+    cell.scope = 'col';
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const item of audit.subscriptions) {
+    const row = body.insertRow();
+    row.insertCell().append(element('strong', item.merchant));
+    row.insertCell().append(element('span', item.cadence), element('small', `${item.count} matched charges`));
+    row.insertCell().append(element('span', money(item.amount, item.currency)), element('small', item.lastDate));
+    row.insertCell().append(element('span', money(item.monthly, item.currency) + ' / mo'),
+      element('small', money(item.yearly, item.currency) + ' / yr'));
+    const review = row.insertCell();
+    for (const flag of flags(item)) review.append(element('span', flag, 'flag'));
+    for (const hike of item.hikes) review.append(element('small', `${hike.date} · ${money(hike.from, item.currency)} → ${money(hike.to, item.currency)} (+${hike.percent.toFixed(1)}%)`));
+    if (item.duplicateCount) review.append(element('small', `${item.duplicateCount} extra near a scheduled charge`));
+    if (item.parallelCount) review.append(element('small', `${item.parallelCount} charges in a second pattern`));
+    review.append(element('small', `Expected ${item.nextDate}`));
+    const buttons = element('div', undefined, 'row-actions');
+    buttons.append(actionButton('Cancel', () => showDraft(item, 'cancel')), actionButton('Refund', () => showDraft(item, 'refund')));
+    row.insertCell().append(buttons);
+  }
+  container.append(table);
+}
+
+function run() {
+  resetResults();
+  try {
+    if (!statement.value.trim()) throw new Error('Open or paste a statement, or run a demo.');
+    const currency = byId('currency').value.trim().toUpperCase();
+    if (currency && !/^[A-Z]{3}$/.test(currency)) throw new Error('Use a three-letter currency code.');
+    const parsed = parseStatement(statement.value, { dateOrder: byId('date-order').value, chargeSign: byId('charge-sign').value,
+      decimal: byId('decimal').value, currency });
+    if (!parsed.transactions.length) throw new Error(`No charges were found. ${parsed.skipped} unreadable rows and ${parsed.excluded} excluded rows. Check the import settings.`);
+    audit = auditSubscriptions(parsed.transactions, { through: parsed.through });
+    const totals = byId('totals');
+    for (const [code, total] of Object.entries(audit.totals)) {
+      const card = element('div', undefined, 'card');
+      card.append(element('p', code === 'XXX' ? 'Unspecified currency' : code, 'eyebrow'),
+        element('strong', money(total.monthly, code) + ' / month'),
+        element('span', money(total.yearly, code) + ' / year' + (total.overdue ? ` · ${total.overdue} overdue` : '')));
+      totals.append(card);
+    }
+    byId('through').textContent = `Through ${audit.through}`;
+    renderTable();
+    results.hidden = false;
+    message(`${parsed.transactions.length} charges analyzed · ${parsed.excluded} excluded · ${parsed.skipped} unreadable · ${parsed.dateOrder} · ${parsed.chargeSign} charge sign for untyped amount rows`);
+    byId('results-heading').focus();
+  } catch (error) { message(error.message, true); }
+}
+
+byId('run').addEventListener('click', run);
+statement.addEventListener('input', () => { revision++; resetResults(); });
+for (const id of ['date-order', 'charge-sign', 'decimal', 'currency']) byId(id).addEventListener('input', resetResults);
+byId('file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const request = ++revision;
+  event.target.value = '';
+  statement.value = '';
+  resetResults();
+  try {
+    const text = await file.text();
+    if (request !== revision) return;
+    statement.value = text;
+    run();
+  } catch { if (request === revision) message('The selected file could not be read.', true); }
+});
+byId('load-demo').addEventListener('click', () => {
+  revision++;
+  for (const id of ['date-order', 'charge-sign', 'decimal']) byId(id).value = 'auto';
+  byId('currency').value = '';
+  statement.value = DEMOS[byId('demo').value];
+  run();
+});
+byId('clear').addEventListener('click', () => {
+  revision++;
+  statement.value = '';
+  byId('file').value = '';
+  resetResults();
+  statement.focus();
+});
+const files = { csv: 'text/csv', md: 'text/markdown', html: 'text/html' };
+for (const [format, type] of Object.entries(files)) {
+  byId(format).addEventListener('click', () => {
+    if (audit) download(`subaudit-report.${format}`, exportReport(audit, format), type + ';charset=utf-8');
+  });
+}
+byId('print').addEventListener('click', () => window.print());
+byId('close-draft').addEventListener('click', () => draft.close());
+draft.addEventListener('close', () => { draftText.value = ''; byId('copy-status').textContent = ''; });
+byId('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(draftText.value);
+    if (draft.open) byId('copy-status').textContent = 'Copied.';
+  } catch {
+    if (!draft.open) return;
+    draftText.select();
+    const copied = document.execCommand('copy');
+    byId('copy-status').textContent = copied ? 'Copied.' : 'Draft selected. Use your keyboard’s copy shortcut.';
+  }
+});
+byId('download-draft').addEventListener('click', () => download('subaudit-email-draft.txt', draftText.value, 'text/plain;charset=utf-8'));
+
+})();
+</script>
+</body>
+</html>
